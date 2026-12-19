@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RADWAN XMAN</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #0b0e14;
+    color: #f0f4f8;
+    line-height: 1.6;
+  }
+  header {
+    background: #131822;
+    border-bottom: 2px solid #00e5ff;
+    padding: 15px 25px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+  }
+  .logo {
+    font-size: 24px;
+    font-weight: 900;
+    color: #00e5ff;
+    letter-spacing: 2px;
+    text-decoration: none;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  nav a {
+    color: #f0f4f8;
+    text-decoration: none;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: 0.2s;
+  }
+  nav a:hover {
+    background: #00e5ff;
+    color: #0b0e14;
+  }
+  .hero {
+    text-align: center;
+    padding: 60px 20px;
+    background: linear-gradient(180deg, #131822 0%, #0b0e14 100%);
+    border-bottom: 1px solid #1f2937;
+  }
+  .ticker {
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: #00e5ff;
+    margin-bottom: 15px;
+    font-weight: bold;
+  }
+  .hero h1 {
+    font-size: 46px;
+    color: #ffffff;
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+  }
+  .hero p {
+    font-size: 18px;
+    color: #9ca3af;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 20px;
+  }
+  section {
+    margin-bottom: 60px;
+  }
+  h2 {
+    font-size: 28px;
+    color: #00e5ff;
+    border-left: 4px solid #00e5ff;
+    padding-left: 12px;
+    margin-bottom: 25px;
+  }
+  .featured-game {
+    background: #131822;
+    border: 1px solid #1f2937;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 30px;
+  }
+  .featured-game h3 {
+    color: #ffffff;
+    margin-bottom: 8px;
+    font-size: 22px;
+  }
+  .featured-game p {
+    color: #9ca3af;
+    margin-bottom: 15px;
+  }
+  iframe {
+    width: 100%;
+    height: 480px;
+    border: 2px solid #00e5ff;
+    border-radius: 8px;
+    background: #000;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: #131822;
+    border: 1px solid #1f2937;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: #00e5ff;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    text-transform: uppercase;
+    font-weight: bold;
+    background: #1f2937;
+    color: #00e5ff;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    width: fit-content;
+  }
+  .card h3 {
+    font-size: 20px;
+    color: #ffffff;
+    margin-bottom: 8px;
+  }
+  .card p {
+    font-size: 14px;
+    color: #9ca3af;
+    margin-bottom: 20px;
+  }
+  .btn-group {
+    display: flex;
+    gap: 10px;
+  }
+  .btn {
+    flex: 1;
+    text-align: center;
+    background: #00e5ff;
+    color: #0b0e14;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: 0.2s;
+  }
+  .btn:hover {
+    background: #00b8d4;
+  }
+  .btn-outline {
+    background: transparent;
+    color: #00e5ff;
+    border: 1px solid #00e5ff;
+  }
+  .btn-outline:hover {
+    background: #00e5ff;
+    color: #0b0e14;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 20px;
+    background: #131822;
+    border-top: 1px solid #1f2937;
+    color: #9ca3af;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="#home" class="logo">RADWAN XMAN</a>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#giochi">Giochi</a>
+    <a href="#musica">Musica</a>
+    <a href="#applicazioni">Applicazioni</a>
+    <a href="#video">Video</a>
+    <a href="#compra">Compra</a>
+  </nav>
+</header>
+
+<div id="home" class="hero">
+  <div class="ticker">GAME • APPLICATION • ARCADE • MUSIC • VIDEO • PLAY • FUN • DOWNLOAD</div>
+  <h1>RADWAN XMAN</h1>
+  <p>Game, app, arcade e musica. Gioca, scarica e compra!</p>
+</div>
+
+<div class="container">
+
+  <section id="giochi">
+    <h2>Giochi</h2>
+
+    <div class="featured-game">
+      <h3>Tappeto Volante</h3>
+      <p>Una scimmia vola su un tappeto magico e raccoglie banane d'oro. Clicca nel gioco, poi usa le frecce Su e Giù.</p>
+      <iframe id="tappeto-frame" src="tappeto.html" allowfullscreen></iframe>
+      <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="tappeto.html" target="_blank" class="btn" style="max-width: 220px;">Schermo intero</a>
+        <a href="tappeto.html" download class="btn btn-outline" style="max-width: 220px;">Scarica</a>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="badge">Gioco</span>
+          <h3>Olimpiadi</h3>
+          <p>Sfide sportive e competizioni arcade.</p>
+        </div>
+        <div class="btn-group">
+          <a href="olimpiadi (1).html" class="btn">Gioca</a>
+          <a href="olimpiadi (1).html" download class="btn btn-outline">Scarica</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="badge">Gioco 3D</span>
+          <h3>Neon Cube 3D</h3>
+          <p>Azione e riflessi in un mondo neon tridimensionale.</p>
+        </div>
+        <div class="btn-group">
+          <a href="neon-cube-3d.html" class="btn">Gioca</a>
+          <a href="neon-cube-3d.html" download class="btn btn-outline">Scarica</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="badge">Gioco</span>
+          <h3>Il Libro della Giungla 2</h3>
+          <p>Avventura interattiva nella giungla con gli animali.</p>
+        </div>
+        <div class="btn-group">
+          <a href="il-libro-della-giungla-2.html" class="btn">Gioca</a>
+          <a href="il-libro-della-giungla-2.html" download class="btn btn-outline">Scarica</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="badge">Arcade</span>
+          <h3>Radwan Slot</h3>
+          <p>Sfida la fortuna con la slot arcade.</p>
+        </div>
+        <div class="btn-group">
+          <a href="RADWAN_SLOT.html" class="btn">Gioca</a>
+          <a href="RADWAN_SLOT.html" download class="btn btn-outline">Scarica</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="badge">Gioco</span>
+          <h3>Aladino</h3>
+          <p>Vola e supera gli ostacoli nell'avventura di Aladino.</p>
+        </div>
+        <div class="btn-group">
+          <a href="ALADINO.html" class="btn">Gioca</a>
+          <a href="ALADINO.html" download class="btn btn-outline">Scarica</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="badge">Gioco</span>
+          <h3>Gioco Arcade</h3>
+          <p>Sfida arcade classica pronta da giocare.</p>
+        </div>
+        <div class="btn-group">
+          <a href="gioco.html" class="btn">Gioca</a>
+          <a href="gioco.html" download class="btn btn-outline">Scarica</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="musica">
+    <h2>Musica</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="badge">Musica & Studio</span>
+          <h3>Ritmo Studio</h3>
+          <p>Tastiera musicale con piano, stili, batteria e ritmi Raï.</p>
+        </div>
+        <div class="btn-group">
+          <a href="ritmo-studio.html" class="btn">Apri</a>
+          <a href="ritmo-studio.html" download class="btn btn-outline">Scarica</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="badge">Lettore</span>
+          <h3>Onda Lettore MP3</h3>
+          <p>Ascolta la tua musica e le tue playlist.</p>
+        </div>
+        <div class="btn-group">
+          <a href="Onda-Lettore-MP3.html" class="btn">Ascolta</a>
+          <a href="Onda-Lettore-MP3.html" download class="btn btn-outline">Scarica</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="applicazioni">
+    <h2>Applicazioni</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="badge">App</span>
+          <h3>Radwan Tecno</h3>
+          <p>Applicazione tecnologica interattiva.</p>
+        </div>
+        <div class="btn-group">
+          <a href="radwan-tecno.html" class="btn">Apri</a>
+          <a href="radwan-tecno.html" download class="btn btn-outline">Scarica</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="badge">Strumento</span>
+          <h3>Convertitore Audio</h3>
+          <p>Converti e gestisci i tuoi file audio facilmente.</p>
+        </div>
+        <div class="btn-group">
+          <a href="convertitore-audio (1).html" class="btn">Apri</a>
+          <a href="convertitore-audio (1).html" download class="btn btn-outline">Scarica</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="video">
+    <h2>Video</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="badge">Video</span>
+          <h3>I miei Video</h3>
+          <p>Sezione pronta per i tuoi video e brani musicali.</p>
+        </div>
+        <div class="btn-group">
+          <a href="#musica" class="btn">Guarda</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="compra">
+    <h2>Compra</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="badge">Gioco</span>
+          <h3>Il mio gioco premium</h3>
+          <p>€ 2,99</p>
+        </div>
+        <div class="btn-group">
+          <a href="#giochi" class="btn">Compra</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="badge">App</span>
+          <h3>La mia app pro</h3>
+          <p>€ 4,99</p>
+        </div>
+        <div class="btn-group">
+          <a href="#applicazioni" class="btn">Compra</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  RADWAN XMAN — Tutti i diritti riservati
+</footer>
+
+</body>
+</html>

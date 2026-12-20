@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Neon Cube 3D by xman - Rompicapo 3x3</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: #06070b; color: #f4f6fb;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      touch-action: none;
+    }
+    #canvas-wrap { position: fixed; inset: 0; }
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 18px; pointer-events: none;
+    }
+    .brand {
+      font-weight: 700; font-size: 1.05rem; letter-spacing: 0.04em;
+      color: #ffffff; pointer-events: auto;
+    }
+    .stats {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 0.9rem; color: #cbd5e1; pointer-events: auto;
+    }
+    .stats strong { color: #66fcff; font-variant-numeric: tabular-nums; }
+    .solved-tag { color: #66ff9e; font-weight: 600; }
+    .dock-wrap {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 10; width: min(92vw, 720px);
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .dock {
+      width: 100%; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: center; gap: 6px; padding: 8px 12px;
+      background: rgba(11, 13, 20, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+    }
+    .sep { width: 1px; height: 22px; background: rgba(255,255,255,0.12); margin: 0 2px; }
+    button {
+      appearance: none; border: 1px solid rgba(255,255,255,0.14);
+      background: #141826; color: #f1f5f9; border-radius: 8px;
+      padding: 7px 12px; font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+    button:hover:not(:disabled) { background: #1e2438; border-color: #66fcff; }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: #66fcff; color: #06070b; border-color: #66fcff; }
+    button.primary:hover:not(:disabled) { background: #94fdff; }
+    button.accent { background: #ff66c4; color: #fff; border-color: #ff66c4; }
+    button.accent:hover:not(:disabled) { background: #ff85d0; }
+    @media (max-width: 640px) {
+      .sep { display: none; }
+      button { padding: 7px 9px; font-size: 0.76rem; }
+    }
+    .winner-overlay {
+      position: fixed; inset: 0; z-index: 40; display: none;
+      align-items: center; justify-content: center;
+      background: rgba(6, 7, 11, 0.7); padding: 16px;
+    }
+    .winner-overlay.open { display: flex; }
+    #fireworks-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+    }
+    .winner-card {
+      position: relative; z-index: 1; width: min(92vw, 460px);
+      background: rgba(11, 13, 20, 0.94);
+      border: 1px solid rgba(245, 255, 66, 0.45);
+      border-radius: 20px; padding: 34px 26px; text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+    .winner-title {
+      margin: 0; font-size: clamp(3rem, 11vw, 5.2rem);
+      font-weight: 800; letter-spacing: 0.12em; line-height: 1.05;
+      background: linear-gradient(90deg, #f5ff42, #14ecff, #6dff3d);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 20px rgba(20, 236, 255, 0.55));
+    }
+    .winner-sub { margin: 10px 0 20px; color: #cbd5e1; font-size: 0.98rem; }
+    .winner-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <header class="topbar">
+    <div class="brand">Neon Cube 3D by xman</div>
+    <div class="stats">
+      <span>Mosse: <strong id="move-count">0</strong></span>
+      <span id="solved-status" class="solved-tag">Risolto</span>
+    </div>
+  </header>
+
+  <div class="dock-wrap">
+    <div class="dock">
+      <button id="btn-scramble" class="accent">Mescola</button>
+      <button id="btn-solve" class="primary">Risolvi</button>
+      <button id="btn-reset">Reset</button>
+      <div class="sep"></div>
+      <button id="btn-left" title="Ruota visuale a sinistra">←</button>
+      <button id="btn-up" title="Ruota visuale su">↑</button>
+      <button id="btn-down" title="Ruota visuale giù">↓</button>
+      <button id="btn-right" title="Ruota visuale a destra">→</button>
+      <button id="btn-view">Vista 3D</button>
+      <div class="sep"></div>
+      <button id="btn-sound" title="Attiva/Disattiva musica e suoni">Musica: ON</button>
+    </div>
+  </div>
+
+  <div id="winner-overlay" class="winner-overlay" role="dialog" aria-modal="true">
+    <canvas id="fireworks-canvas"></canvas>
+    <div class="winner-card">
+      <h2 class="winner-title">WINNER</h2>
+      <p class="winner-sub">Cubo completato in <strong id="win-moves" style="color:#14ecff">0</strong> mosse!</p>
+      <div class="winner-actions">
+        <button id="btn-win-again" class="primary">Gioca Ancora</button>
+        <button id="btn-win-close">Guarda il Cubo</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    const SPACING = 1.03;
+    const CUBIE_SIZE = 0.98;
+    const NEON = {
+      px: '#6dff3d', // Verde neon chiaro (uguale al cubo iniziale)
+      nx: '#ff9b2e', // Arancione fluo chiaro
+      py: '#f5ff42', // Giallo fluo chiaro (uguale al cubo iniziale)
+      ny: '#f51b2d', // Rosso intenso (non troppo chiaro)
+      pz: '#14ecff', // Ciano elettrico chiaro (uguale al cubo iniziale)
+      nz: '#ff4fc3'  // Rosa shocking chiaro
+    };
+
+    const wrap = document.getElementById('canvas-wrap');
+    const moveEl = document.getElementById('move-count');
+    const statusEl = document.getElementById('solved-status');
+    const btnScramble = document.getElementById('btn-scramble');
+    const btnSolve = document.getElementById('btn-solve');
+    const btnReset = document.getElementById('btn-reset');
+    const btnSound = document.getElementById('btn-sound');
+    const winnerOverlay = document.getElementById('winner-overlay');
+    const winMovesEl = document.getElementById('win-moves');
+    const fwCanvas = document.getElementById('fireworks-canvas');
+    const fwCtx = fwCanvas.getContext('2d');
+
+    // Web Audio calm playful music & SFX
+    let audioCtx = null, masterGain = null, musicGain = null, muted = false, musicTimer = null, stepIdx = 0;
+    const MELODY = [523.25,659.25,783.99,659.25,587.33,659.25,783.99,987.77,698.46,880,783.99,659.25,587.33,659.25,523.25,493.88];
+    const BASS = [130.81, 174.61, 220.0, 196.0];
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        audioCtx = new Ctx();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = muted ? 0 : 1;
+        masterGain.connect(audioCtx.destination);
+        musicGain = audioCtx.createGain();
+        musicGain.gain.value = 0.22;
+        musicGain.connect(masterGain);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+    function startMusic() {
+      const ctx = ensureAudio();
+      if (!ctx || muted || musicTimer) return;
+      musicTimer = setInterval(() => {
+        if (muted || !audioCtx || audioCtx.state !== 'running') return;
+        const now = audioCtx.currentTime;
+        const f = MELODY[stepIdx % MELODY.length];
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.14, now + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+        o.connect(g); g.connect(musicGain); o.start(now); o.stop(now + 0.4);
+        if (stepIdx % 4 === 0) {
+          const bf = BASS[Math.floor(stepIdx / 4) % BASS.length];
+          const bo = audioCtx.createOscillator(), bg = audioCtx.createGain();
+          bo.type = 'triangle'; bo.frequency.setValueAtTime(bf, now);
+          bg.gain.setValueAtTime(0.001, now); bg.gain.linearRampToValueAtTime(0.14, now + 0.04); bg.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+          bo.connect(bg); bg.connect(musicGain); bo.start(now); bo.stop(now + 1.0);
+        }
+        stepIdx++;
+      }, 310);
+    }
+    function playTurnSfx(fast) {
+      const ctx = ensureAudio();
+      if (!ctx || muted) return;
+      const now = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(fast ? 260 : 195, now); o.frequency.exponentialRampToValueAtTime(fast ? 120 : 88, now + 0.065);
+      g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(fast ? 0.06 : 0.11, now + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+      o.connect(g); g.connect(masterGain); o.start(now); o.stop(now + 0.08);
+    }
+    function playVictorySfx() {
+      const ctx = ensureAudio();
+      if (!ctx || muted) return;
+      const now = ctx.currentTime;
+      [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((freq, i) => {
+        const t = now + i * 0.11, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.16, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+        o.connect(g); g.connect(masterGain); o.start(t); o.stop(t + 0.48);
+      });
+    }
+    window.addEventListener('pointerdown', startMusic, { passive: true });
+    window.addEventListener('keydown', startMusic, { passive: true });
+    btnSound.onclick = () => {
+      muted = !muted;
+      if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(muted ? 0 : 1, audioCtx.currentTime, 0.04);
+      if (muted && musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+      else if (!muted) startMusic();
+      btnSound.textContent = muted ? 'Musica: OFF' : 'Musica: ON';
+    };
+
+    let fwAnimId = 0, fwParticles = [], fwRockets = [], fwLast = 0;
+    const FW_COLS = ['#f5ff42','#14ecff','#6dff3d','#ff4fc3','#ff9b2e','#f51b2d'];
+    function explodeFw(x, y, c) {
+      for (let i = 0; i < 56; i++) {
+        const a = (Math.PI * 2 * i) / 56 + (Math.random() - 0.5) * 0.14;
+        const s = 2.2 + Math.random() * 5;
+        fwParticles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, a: 1, d: 0.012 + Math.random() * 0.01, c });
+      }
+    }
+    function openWinner(mCount) {
+      winMovesEl.textContent = String(mCount);
+      winnerOverlay.classList.add('open');
+      playVictorySfx();
+      fwCanvas.width = window.innerWidth; fwCanvas.height = window.innerHeight;
+      fwParticles = []; fwRockets = []; fwLast = 0;
+      explodeFw(window.innerWidth * 0.3, window.innerHeight * 0.3, '#f5ff42');
+      explodeFw(window.innerWidth * 0.7, window.innerHeight * 0.28, '#14ecff');
+      cancelAnimationFrame(fwAnimId);
+      const tickFw = (now) => {
+        if (!winnerOverlay.classList.contains('open')) return;
+        fwAnimId = requestAnimationFrame(tickFw);
+        fwCtx.globalCompositeOperation = 'destination-out';
+        fwCtx.fillStyle = 'rgba(0,0,0,0.22)'; fwCtx.fillRect(0,0,fwCanvas.width,fwCanvas.height);
+        fwCtx.globalCompositeOperation = 'lighter';
+        if (now - fwLast > 420) {
+          fwRockets.push({ x: fwCanvas.width * (0.15 + Math.random() * 0.7), y: fwCanvas.height + 10, vx: (Math.random() - 0.5) * 2.2, vy: -(9.5 + Math.random() * 4), ty: fwCanvas.height * (0.18 + Math.random() * 0.32), c: FW_COLS[Math.floor(Math.random() * FW_COLS.length)] });
+          fwLast = now;
+        }
+        for (let i = fwRockets.length - 1; i >= 0; i--) {
+          const r = fwRockets[i]; r.x += r.vx; r.y += r.vy; r.vy += 0.14;
+          fwCtx.beginPath(); fwCtx.arc(r.x, r.y, 3, 0, Math.PI * 2); fwCtx.fillStyle = r.c; fwCtx.fill();
+          if (r.y <= r.ty || r.vy >= -1.2) { explodeFw(r.x, r.y, r.c); fwRockets.splice(i, 1); }
+        }
+        for (let i = fwParticles.length - 1; i >= 0; i--) {
+          const p = fwParticles[i]; p.x += p.vx; p.y += p.vy; p.vx *= 0.965; p.vy = p.vy * 0.965 + 0.065; p.a -= p.d;
+          if (p.a <= 0.02) { fwParticles.splice(i, 1); continue; }
+          fwCtx.globalAlpha = p.a; fwCtx.beginPath(); fwCtx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); fwCtx.fillStyle = p.c; fwCtx.fill();
+        }
+        fwCtx.globalAlpha = 1;
+      };
+      fwAnimId = requestAnimationFrame(tickFw);
+    }
+    function closeWinner() { winnerOverlay.classList.remove('open'); cancelAnimationFrame(fwAnimId); }
+    document.getElementById('btn-win-close').onclick = closeWinner;
+    document.getElementById('btn-win-again').onclick = () => { closeWinner(); btnScramble.click(); };
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x06070b, 1);
+    wrap.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x06070b);
+
+    const getFov = (asp) => asp < 1 ? Math.min(THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(42) / 2) / Math.max(asp, 0.52))), 66) : 42;
+    const initAsp = window.innerWidth / Math.max(window.innerHeight, 1);
+    const camera = new THREE.PerspectiveCamera(getFov(initAsp), initAsp, 0.1, 100);
+    let camDist = 9.3, targetCamDist = 9.3;
+    camera.position.set(0, 0.15, camDist);
+    camera.lookAt(0, 0, 0);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x1a1f30, 0.65));
+    const key = new THREE.DirectionalLight(0xffffff, 1.0);
+    key.position.set(5.5, 7.5, 6.5);
+    scene.add(key);
+
+    const initialQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.46, -0.62, 0.06, 'XYZ'));
+    const cubePivot = new THREE.Group();
+    cubePivot.quaternion.copy(initialQuat);
+    scene.add(cubePivot);
+
+    const turnGroup = new THREE.Group();
+    cubePivot.add(turnGroup);
+    const arrowGroup = new THREE.Group();
+    cubePivot.add(arrowGroup);
+
+    function createStickerTexture(hexColor) {
+      const size = 256;
+      const canvas = document.createElement('canvas');
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#07080d';
+      ctx.fillRect(0, 0, size, size);
+      const pad = 16, r = 26, w = size - pad * 2, h = size - pad * 2;
+      ctx.beginPath();
+      ctx.moveTo(pad + r, pad); ctx.lineTo(pad + w - r, pad);
+      ctx.quadraticCurveTo(pad + w, pad, pad + w, pad + r);
+      ctx.lineTo(pad + w, pad + h - r);
+      ctx.quadraticCurveTo(pad + w, pad + h, pad + w - r, pad + h);
+      ctx.lineTo(pad + r, pad + h);
+      ctx.quadraticCurveTo(pad, pad + h, pad, pad + h - r);
+      ctx.lineTo(pad, pad + r);
+      ctx.quadraticCurveTo(pad, pad, pad + r, pad);
+      ctx.closePath();
+      ctx.fillStyle = hexColor;
+      ctx.fill();
+      const grad = ctx.createLinearGradient(pad, pad, pad + w, pad + h);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
+      grad.addColorStop(0.55, 'rgba(255, 255, 255, 0.0)');
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
+      ctx.fillStyle = grad;
+      ctx.fill();
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const cubieGeo = new THREE.BoxGeometry(CUBIE_SIZE, CUBIE_SIZE, CUBIE_SIZE);
+    const innerMat = new THREE.MeshStandardMaterial({ color: 0x0a0c14, roughness: 0.28, metalness: 0.15 });
+    const makeMat = (hex) => {
+      const tex = createStickerTexture(hex);
+      return new THREE.MeshStandardMaterial({
+        color: 0x666666, map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.94, roughness: 0.42, metalness: 0.0
+      });
+    };
+
+    const mats = {
+      px: makeMat(NEON.px), nx: makeMat(NEON.nx),
+      py: makeMat(NEON.py), ny: makeMat(NEON.ny),
+      pz: makeMat(NEON.pz), nz: makeMat(NEON.nz)
+    };
+
+    const cubies = [];
+    for (let x = -1; x <= 1; x++) {
+      for (let y = -1; y <= 1; y++) {
+        for (let z = -1; z <= 1; z++) {
+          const m = new THREE.Mesh(cubieGeo, [
+            x === 1 ? mats.px : innerMat, x === -1 ? mats.nx : innerMat,
+            y === 1 ? mats.py : innerMat, y === -1 ? mats.ny : innerMat,
+            z === 1 ? mats.pz : innerMat, z === -1 ? mats.nz : innerMat
+          ]);
+          m.position.set(x * SPACING, y * SPACING, z * SPACING);
+          m.userData.homePos = new THREE.Vector3(x, y, z);
+          m.userData.gridPos = new THREE.Vector3(x, y, z);
+          cubePivot.add(m);
+          cubies.push(m);
+        }
+      }
+    }
+
+    const arrowShape = new THREE.Shape();
+    arrowShape.moveTo(0, 0.2); arrowShape.lineTo(0.21, -0.05); arrowShape.lineTo(0.11, -0.05);
+    arrowShape.lineTo(0.11, -0.18); arrowShape.lineTo(-0.11, -0.18); arrowShape.lineTo(-0.11, -0.05);
+    arrowShape.lineTo(-0.21, -0.05); arrowShape.closePath();
+    const arrowGeo = new THREE.ExtrudeGeometry(arrowShape, {
+      depth: 0.05, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.015, bevelThickness: 0.015
+    });
+    arrowGeo.center();
+
+    const hitGeo = new THREE.BoxGeometry(0.68, 0.68, 0.44);
+    const hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+    const arrows = [], hitMeshes = [];
+    for (const type of ['top', 'bottom', 'left', 'right']) {
+      for (const slot of [-1, 0, 1]) {
+        const visualMat = new THREE.MeshBasicMaterial({ color: 0x66fcff });
+        const visualMesh = new THREE.Mesh(arrowGeo, visualMat);
+        const hitMesh = new THREE.Mesh(hitGeo, hitMat);
+        hitMesh.layers.set(1);
+        const meta = { type, slot, visualMesh, hitMesh };
+        hitMesh.userData.arrowMeta = meta;
+        arrowGroup.add(visualMesh, hitMesh);
+        arrows.push(meta);
+        hitMeshes.push(hitMesh);
+      }
+    }
+
+    const LOCAL_AXES = [
+      new THREE.Vector3(1,0,0), new THREE.Vector3(-1,0,0),
+      new THREE.Vector3(0,1,0), new THREE.Vector3(0,-1,0),
+      new THREE.Vector3(0,0,1), new THREE.Vector3(0,0,-1)
+    ];
+    const frontN = new THREE.Vector3(0,0,1), frontR = new THREE.Vector3(1,0,0), frontU = new THREE.Vector3(0,1,0);
+    const _vA = new THREE.Vector3(), _vB = new THREE.Vector3(), _vC = new THREE.Vector3();
+    const _qA = new THREE.Quaternion(), _qB = new THREE.Quaternion(), _m4 = new THREE.Matrix4();
+
+    function updateArrows() {
+      let bN = LOCAL_AXES[4], dZ = -Infinity;
+      for (const a of LOCAL_AXES) {
+        _vA.copy(a).applyQuaternion(cubePivot.quaternion);
+        if (_vA.z > dZ) { dZ = _vA.z; bN = a; }
+      }
+      frontN.copy(bN);
+
+      let bR = LOCAL_AXES[0], dX = -Infinity;
+      for (const a of LOCAL_AXES) {
+        if (Math.abs(a.dot(bN)) > 0.5) continue;
+        _vA.copy(a).applyQuaternion(cubePivot.quaternion);
+        if (_vA.x > dX) { dX = _vA.x; bR = a; }
+      }
+      frontR.copy(bR);
+
+      let bU = LOCAL_AXES[2], dY = -Infinity;
+      for (const a of LOCAL_AXES) {
+        if (Math.abs(a.dot(bN)) > 0.5 || Math.abs(a.dot(bR)) > 0.5) continue;
+        _vA.copy(a).applyQuaternion(cubePivot.quaternion);
+        if (_vA.y > dY) { dY = _vA.y; bU = a; }
+      }
+      frontU.copy(bU);
+
+      for (const arr of arrows) {
+        _vA.set(0,0,0);
+        if (arr.type === 'top') { _vA.addScaledVector(frontR, arr.slot * SPACING).addScaledVector(frontU, 2.08).addScaledVector(frontN, 1.56); _vB.copy(frontU); }
+        else if (arr.type === 'bottom') { _vA.addScaledVector(frontR, arr.slot * SPACING).addScaledVector(frontU, -2.08).addScaledVector(frontN, 1.56); _vB.copy(frontU).negate(); }
+        else if (arr.type === 'right') { _vA.addScaledVector(frontU, arr.slot * SPACING).addScaledVector(frontR, 2.08).addScaledVector(frontN, 1.56); _vB.copy(frontR); }
+        else { _vA.addScaledVector(frontU, arr.slot * SPACING).addScaledVector(frontR, -2.08).addScaledVector(frontN, 1.56); _vB.copy(frontR).negate(); }
+        _vC.crossVectors(_vB, frontN).normalize();
+        _m4.makeBasis(_vC, _vB, frontN);
+        _qA.setFromRotationMatrix(_m4);
+        arr.visualMesh.position.copy(_vA); arr.visualMesh.quaternion.copy(_qA);
+        arr.hitMesh.position.copy(_vA); arr.hitMesh.quaternion.copy(_qA);
+      }
+    }
+    updateArrows();
+
+    let moveQueue = [], history = [], activeTurn = null, moves = 0, wasScrambled = false, usedAutoSolve = false;
+    function setButtonsDisabled(disabled) {
+      btnScramble.disabled = disabled; btnSolve.disabled = disabled; btnReset.disabled = disabled;
+    }
+    function updateUI(fromFinish) {
+      moveEl.textContent = String(moves);
+      const solved = checkSolved();
+      statusEl.textContent = solved ? 'Risolto' : 'In gioco';
+      statusEl.style.color = solved ? '#66ff9e' : '#fbff66';
+      if (fromFinish && solved && !usedAutoSolve && moves > 0 && (wasScrambled || moves >= 2)) {
+        wasScrambled = false;
+        openWinner(moves);
+      }
+    }
+    function enqueueMove(sliceAxis, layerCoord, angle, dur, recHistory, countMove) {
+      const axis = sliceAxis.clone();
+      let layer = layerCoord, ang = angle;
+      if (axis.x + axis.y + axis.z < 0) { axis.negate(); layer = -layer; ang = -ang; }
+      moveQueue.push({ axis, layer, angle: ang, dur, recHistory, countMove });
+      setButtonsDisabled(true);
+    }
+    function triggerArrow(arr) {
+      const axis = new THREE.Vector3(), ang = Math.PI / 2;
+      if (arr.type === 'top') { axis.crossVectors(frontN, frontU); enqueueMove(frontR, arr.slot, axis.dot(frontR) > 0 ? ang : -ang, 175, true, true); }
+      else if (arr.type === 'bottom') { axis.crossVectors(frontU, frontN); enqueueMove(frontR, arr.slot, axis.dot(frontR) > 0 ? ang : -ang, 175, true, true); }
+      else if (arr.type === 'right') { axis.crossVectors(frontN, frontR); enqueueMove(frontU, arr.slot, axis.dot(frontU) > 0 ? ang : -ang, 175, true, true); }
+      else { axis.crossVectors(frontR, frontN); enqueueMove(frontU, arr.slot, axis.dot(frontU) > 0 ? ang : -ang, 175, true, true); }
+    }
+    function checkSolved() {
+      const ref = cubies[0].quaternion;
+      for (const c of cubies) {
+        const gp = c.userData.gridPos, hp = c.userData.homePos;
+        if (gp.x === 0 && gp.y === 0 && gp.z === 0) continue;
+        if (hp.distanceToSquared(gp) > 0.01 || Math.abs(ref.dot(c.quaternion)) < 0.99) return false;
+      }
+      return true;
+    }
+    function snapQuat(q) {
+      _m4.makeRotationFromQuaternion(q);
+      for (let i = 0; i < 12; i++) if (i % 4 !== 3) _m4.elements[i] = Math.round(_m4.elements[i]);
+      q.setFromRotationMatrix(_m4).normalize();
+    }
+
+    let targetViewQuat = null, velX = 0, velY = 0;
+    function rotateView(dir) {
+      const step = Math.PI / 4;
+      const base = (targetViewQuat || cubePivot.quaternion).clone();
+      if (dir === 'left') _qA.setFromAxisAngle(_vA.set(0,1,0), -step);
+      if (dir === 'right') _qA.setFromAxisAngle(_vA.set(0,1,0), step);
+      if (dir === 'up') _qA.setFromAxisAngle(_vA.set(1,0,0), -step);
+      if (dir === 'down') _qA.setFromAxisAngle(_vA.set(1,0,0), step);
+      targetViewQuat = base.premultiply(_qA).normalize();
+      velX = velY = 0;
+    }
+
+    btnScramble.onclick = () => {
+      if (activeTurn || moveQueue.length) return;
+      closeWinner();
+      wasScrambled = true; usedAutoSolve = false;
+      moves = 0; updateUI(false);
+      const axes = [new THREE.Vector3(1,0,0), new THREE.Vector3(0,1,0), new THREE.Vector3(0,0,1)];
+      let prev = -1;
+      for (let i = 0; i < 18; i++) {
+        let idx = Math.floor(Math.random() * 3);
+        if (idx === prev) idx = (idx + 1) % 3;
+        prev = idx;
+        enqueueMove(axes[idx], [-1,0,1][Math.floor(Math.random()*3)], (Math.random()>0.5?1:-1)*Math.PI/2, 75, true, false);
+      }
+    };
+    btnSolve.onclick = () => {
+      if (activeTurn || moveQueue.length || !history.length) return;
+      closeWinner();
+      usedAutoSolve = true; wasScrambled = false;
+      const rev = [...history].reverse(); history = [];
+      for (const h of rev) enqueueMove(h.axis, h.layer, -h.angle, 105, false, false);
+    };
+    btnReset.onclick = () => {
+      if (activeTurn || moveQueue.length) return;
+      closeWinner();
+      wasScrambled = false; usedAutoSolve = false;
+      history = []; moves = 0;
+      for (const c of cubies) {
+        c.userData.gridPos.copy(c.userData.homePos);
+        c.position.copy(c.userData.homePos).multiplyScalar(SPACING);
+        c.quaternion.identity();
+      }
+      targetViewQuat = initialQuat.clone();
+      updateUI(false);
+    };
+    document.getElementById('btn-left').onclick = () => rotateView('left');
+    document.getElementById('btn-right').onclick = () => rotateView('right');
+    document.getElementById('btn-up').onclick = () => rotateView('up');
+    document.getElementById('btn-down').onclick = () => rotateView('down');
+    document.getElementById('btn-view').onclick = () => { targetViewQuat = initialQuat.clone(); targetCamDist = 9.3; };
+
+    const raycaster = new THREE.Raycaster();
+    raycaster.layers.set(1);
+    const ndc = new THREE.Vector2();
+    let hovered = null, dragging = false, ptrId = null, downPos = {x:0,y:0}, lastPos = {x:0,y:0}, downTime = 0, downArr = null;
+
+    function pickArrow(cx, cy) {
+      ndc.set((cx / window.innerWidth) * 2 - 1, -(cy / window.innerHeight) * 2 + 1);
+      raycaster.setFromCamera(ndc, camera);
+      const hits = raycaster.intersectObjects(hitMeshes, false);
+      return hits.length ? hits[0].object.userData.arrowMeta : null;
+    }
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (ptrId !== null) return;
+      ptrId = e.pointerId;
+      try { renderer.domElement.setPointerCapture(e.pointerId); } catch {}
+      downPos = { x: e.clientX, y: e.clientY };
+      lastPos = { x: e.clientX, y: e.clientY };
+      downTime = performance.now();
+      downArr = pickArrow(e.clientX, e.clientY);
+      dragging = false;
+      targetViewQuat = null;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (ptrId !== e.pointerId) {
+        const h = dragging ? null : pickArrow(e.clientX, e.clientY);
+        if (h !== hovered) {
+          if (hovered) { hovered.visualMesh.material.color.setHex(0x66fcff); hovered.visualMesh.scale.setScalar(1); }
+          hovered = h;
+          if (hovered) { hovered.visualMesh.material.color.setHex(0xfbff66); hovered.visualMesh.scale.setScalar(1.24); }
+          renderer.domElement.style.cursor = hovered ? 'pointer' : 'grab';
+        }
+        return;
+      }
+      if (!dragging && Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) { dragging = true; downArr = null; }
+      if (dragging) {
+        const dx = e.clientX - lastPos.x, dy = e.clientY - lastPos.y;
+        _qA.setFromAxisAngle(_vA.set(0,1,0), dx * 0.0072);
+        _qB.setFromAxisAngle(_vB.set(1,0,0), dy * 0.0072);
+        cubePivot.quaternion.premultiply(_qA).premultiply(_qB).normalize();
+        velY = dx * 0.0072 * 14; velX = dy * 0.0072 * 14;
+        updateArrows();
+      }
+      lastPos = { x: e.clientX, y: e.clientY };
+    });
+    window.addEventListener('pointerup', (e) => {
+      if (ptrId !== e.pointerId) return;
+      if (!dragging && downArr && Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) <= 8 && performance.now() - downTime < 450) {
+        triggerArrow(downArr);
+      }
+      ptrId = null; dragging = false; downArr = null;
+    });
+    renderer.domElement.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      targetCamDist = THREE.MathUtils.clamp(targetCamDist + e.deltaY * 0.0045, 5.2, 13.5);
+    }, { passive: false });
+    window.addEventListener('resize', () => {
+      const asp = window.innerWidth / Math.max(window.innerHeight, 1);
+      camera.fov = getFov(asp);
+      camera.aspect = asp;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    let lastT = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - lastT) / 1000, 0.05);
+      lastT = now;
+
+      if (Math.abs(camDist - targetCamDist) > 0.002) {
+        camDist = THREE.MathUtils.damp(camDist, targetCamDist, 10, dt);
+        camera.position.z = camDist;
+      }
+      if (targetViewQuat) {
+        cubePivot.quaternion.slerp(targetViewQuat, 1 - Math.exp(-12 * dt));
+        updateArrows();
+        if (1 - Math.abs(cubePivot.quaternion.dot(targetViewQuat)) < 0.0001) {
+          cubePivot.quaternion.copy(targetViewQuat); targetViewQuat = null; updateArrows();
+        }
+      } else if (!dragging && (Math.abs(velX) > 0.002 || Math.abs(velY) > 0.002)) {
+        _qA.setFromAxisAngle(_vA.set(0,1,0), velY * dt);
+        _qB.setFromAxisAngle(_vB.set(1,0,0), velX * dt);
+        cubePivot.quaternion.premultiply(_qA).premultiply(_qB).normalize();
+        const f = Math.exp(-8.5 * dt); velX *= f; velY *= f;
+        updateArrows();
+      }
+
+      if (!activeTurn && moveQueue.length) {
+        const m = moveQueue.shift();
+        const list = cubies.filter(c => Math.round(c.userData.gridPos.dot(m.axis)) === m.layer);
+        turnGroup.quaternion.identity();
+        for (const c of list) { cubePivot.remove(c); turnGroup.add(c); }
+        activeTurn = { m, list, elapsed: 0 };
+        playTurnSfx(m.dur < 130);
+        if (m.countMove) { moves++; updateUI(false); }
+        if (m.recHistory) {
+          const last = history[history.length - 1];
+          if (last && last.axis.distanceToSquared(m.axis) < 0.01 && last.layer === m.layer && Math.abs(last.angle + m.angle) < 0.01) history.pop();
+          else history.push({ axis: m.axis.clone(), layer: m.layer, angle: m.angle });
+        }
+      }
+      if (activeTurn) {
+        activeTurn.elapsed += dt * 1000;
+        const t = Math.min(activeTurn.elapsed / activeTurn.m.dur, 1);
+        turnGroup.quaternion.setFromAxisAngle(activeTurn.m.axis, activeTurn.m.angle * (1 - Math.pow(1 - t, 3)));
+        if (t >= 1) {
+          const q = new THREE.Quaternion().setFromAxisAngle(activeTurn.m.axis, activeTurn.m.angle);
+          for (const c of activeTurn.list) {
+            c.position.applyQuaternion(q); c.quaternion.premultiply(q); snapQuat(c.quaternion);
+            const gx = Math.round(c.position.x / SPACING), gy = Math.round(c.position.y / SPACING), gz = Math.round(c.position.z / SPACING);
+            c.position.set(gx * SPACING, gy * SPACING, gz * SPACING);
+            c.userData.gridPos.set(gx, gy, gz);
+            turnGroup.remove(c); cubePivot.add(c);
+          }
+          turnGroup.quaternion.identity(); activeTurn = null;
+          if (!moveQueue.length) { setButtonsDisabled(false); updateUI(true); }
+        }
+      }
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

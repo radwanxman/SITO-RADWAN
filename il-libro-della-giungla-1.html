@@ -1,0 +1,2016 @@
+<!doctype html>
+<html lang="it"><head>
+    
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <title>Il Libro della Giungla - Capitolo 1: Gli Animali Domestici</title>
+    <meta name="description" content="Applicazione educativa multilingue per bambini piccoli alla scoperta degli animali con video reali, pronuncia vocale e versi naturali.">
+    <meta property="og:title" content="Il Libro della Giungla - Capitolo 1: Gli Animali Domestici">
+    <meta property="og:description" content="Applicazione educativa multilingue per bambini piccoli alla scoperta degli animali con video reali, pronuncia vocale e versi naturali.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --font-display: "Outfit", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+      }
+
+      body {
+        font-family: var(--font-sans);
+        background-color: #022c22;
+        color: #0f172a;
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      button {
+        font-family: inherit;
+        color: inherit;
+      }
+
+      .font-display {
+        font-family: var(--font-display);
+      }
+
+      /* Full-screen natural meadow background */
+      .app-root {
+        position: relative;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .bg-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .bg-layer img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .bg-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to bottom,
+          rgba(8, 47, 73, 0.35),
+          rgba(2, 44, 34, 0.15) 50%,
+          rgba(2, 44, 34, 0.55)
+        );
+      }
+
+      /* Header */
+      .topbar {
+        position: relative;
+        z-index: 10;
+        width: 100%;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 2px solid #a7f3d0;
+        padding: 8px 16px;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      }
+
+      .topbar-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .title-btn {
+        background: transparent;
+        border: none;
+        padding: 0;
+        font-family: var(--font-display);
+        font-size: 1.05rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: #064e3b;
+        text-align: center;
+        cursor: pointer;
+        transition: opacity 150ms ease;
+      }
+
+      .title-btn:hover {
+        opacity: 0.85;
+      }
+
+      .title-accent {
+        color: #d97706;
+      }
+
+      .lang-nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .topbar-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .download-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 9px;
+        border: 2px solid #047857;
+        border-bottom-width: 3px;
+        background: #10b981;
+        color: #ffffff;
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 0.8rem;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(16, 185, 129, 0.28);
+        transition: transform 140ms ease, background-color 140ms ease;
+      }
+
+      .download-btn:hover {
+        background: #059669;
+      }
+
+      .download-btn:active {
+        transform: translateY(2px);
+      }
+
+      .download-btn svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+      }
+
+      .lang-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 9px;
+        border: 2px solid #bae6fd;
+        border-bottom-width: 3px;
+        background: #ffffff;
+        color: #1e293b;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease;
+      }
+
+      .lang-btn:hover {
+        background: #f0f9ff;
+      }
+
+      .lang-btn:active {
+        transform: translateY(2px);
+      }
+
+      .lang-btn.active {
+        background: #0ea5e9;
+        border-color: #0369a1;
+        color: #ffffff;
+        transform: scale(1.03);
+        box-shadow: 0 2px 6px rgba(14, 165, 233, 0.35);
+      }
+
+      .lang-btn svg {
+        width: 22px;
+        height: 15px;
+        border-radius: 4px;
+        flex-shrink: 0;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.15);
+      }
+
+      /* Main Stage */
+      .main-stage {
+        position: relative;
+        z-index: 10;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        max-width: 1280px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 10px 14px;
+      }
+
+      .animal-frame {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .row-strip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .middle-band {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+      }
+
+      .side-grid {
+        display: grid;
+        grid-template-columns: repeat(4, auto);
+        align-items: center;
+        justify-items: center;
+        gap: 8px;
+      }
+
+      .side-left {
+        order: 2;
+      }
+
+      .center-column {
+        order: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .side-right {
+        order: 3;
+      }
+
+      /* Small Surrounding Animal Cards */
+      .animal-tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        width: 82px;
+        padding: 6px;
+        border-radius: 12px;
+        border: 2px solid #ffffff;
+        border-bottom-width: 4px;
+        background: rgba(255, 255, 255, 0.95);
+        color: #0f172a;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        cursor: pointer;
+        transition: transform 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+      }
+
+      .animal-tile:hover {
+        background: #ffffff;
+        transform: scale(1.06);
+      }
+
+      .animal-tile:active {
+        transform: translateY(2px);
+        border-bottom-width: 2px;
+      }
+
+      .animal-tile:focus-visible,
+      .media-card:focus-visible,
+      .name-btn:focus-visible,
+      .lang-btn:focus-visible {
+        outline: 3px solid #fbbf24;
+        outline-offset: 2px;
+      }
+
+      .tile-thumb {
+        width: 100%;
+        height: 46px;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid #d1fae5;
+        background: rgba(6, 78, 59, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      .tile-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .tile-fallback {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 11px;
+        color: #334155;
+        padding: 0 4px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .tile-label {
+        width: 100%;
+        text-align: center;
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 11px;
+        letter-spacing: -0.01em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      /* Central Main Animal Video (300x220px) */
+      .media-card {
+        position: relative;
+        width: 300px;
+        height: 220px;
+        flex-shrink: 0;
+        padding: 0;
+        border: none;
+        background: transparent;
+        border-radius: 18px;
+        cursor: pointer;
+        transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .media-card:hover {
+        transform: scale(1.02);
+      }
+
+      .media-card.zoomed {
+        transform: scale(1.06);
+      }
+
+      .media-shadow {
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80%;
+        height: 16px;
+        border-radius: 9999px;
+        background: rgba(0, 0, 0, 0.45);
+        filter: blur(5px);
+        pointer-events: none;
+      }
+
+      .media-frame {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 18px;
+        border: 4px solid #ffffff;
+        box-shadow: 0 20px 35px rgba(0, 0, 0, 0.4);
+        overflow: hidden;
+        background: #022c22;
+      }
+
+      .media-frame video,
+      .media-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .media-fallback {
+        width: 100%;
+        height: 100%;
+        background: #065f46;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 1.5rem;
+        color: #ffffff;
+        text-align: center;
+      }
+
+      /* Onomatopoeia Sound Bubble */
+      .sound-bubble {
+        position: absolute;
+        top: -18px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 20;
+        padding: 4px 16px;
+        border-radius: 12px;
+        background: #fcd34d;
+        border: 2px solid #d97706;
+        color: #451a03;
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 1.1rem;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+        white-space: nowrap;
+        pointer-events: none;
+        animation: sound-bubble-pop 1.1s ease-out forwards;
+      }
+
+      /* Translated Name Speaker Button */
+      .name-wrap {
+        position: relative;
+      }
+
+      .speak-ripple {
+        position: absolute;
+        inset: 0;
+        border-radius: 16px;
+        border: 4px solid #fbbf24;
+        pointer-events: none;
+        animation: speak-ripple 0.9s ease-out infinite;
+      }
+
+      .name-btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-width: 200px;
+        padding: 10px 20px;
+        border-radius: 16px;
+        border: 3px solid #f59e0b;
+        border-bottom-width: 5px;
+        background: #ffffff;
+        color: #0f172a;
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 1.35rem;
+        letter-spacing: 0.01em;
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+        cursor: pointer;
+        transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease;
+      }
+
+      .name-btn:hover {
+        background: #fffbeb;
+        transform: scale(1.02);
+      }
+
+      .name-btn:active {
+        transform: translateY(2px);
+        border-bottom-width: 3px;
+      }
+
+      .name-btn.speaking {
+        background: #fcd34d;
+        border-color: #d97706;
+        color: #451a03;
+        transform: scale(1.04);
+      }
+
+      .speaker-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: #fbbf24;
+        border: 2px solid #d97706;
+        color: #451a03;
+        flex-shrink: 0;
+      }
+
+      .speaker-badge svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      @keyframes sound-bubble-pop {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, 10px) scale(0.75);
+        }
+        20% {
+          opacity: 1;
+          transform: translate(-50%, -2px) scale(1.08);
+        }
+        80% {
+          opacity: 1;
+          transform: translate(-50%, -8px) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -18px) scale(0.92);
+        }
+      }
+
+      @keyframes speak-ripple {
+        0% {
+          transform: scale(0.95);
+          opacity: 0.75;
+        }
+        100% {
+          transform: scale(1.12);
+          opacity: 0;
+        }
+      }
+
+      /* Responsive Breakpoints */
+      @media (min-width: 640px) {
+        .topbar {
+          padding: 8px 20px;
+        }
+        .title-btn {
+          font-size: 1.2rem;
+        }
+        .lang-btn,
+        .download-btn {
+          font-size: 0.875rem;
+        }
+        .lang-btn svg {
+          width: 24px;
+          height: 16px;
+        }
+        .animal-tile {
+          width: 96px;
+        }
+        .tile-thumb {
+          height: 52px;
+        }
+        .tile-label {
+          font-size: 12px;
+        }
+        .name-btn {
+          font-size: 1.5rem;
+        }
+      }
+
+      @media (min-width: 768px) {
+        .topbar-inner {
+          flex-direction: row;
+        }
+        .title-btn {
+          text-align: left;
+        }
+        .middle-band {
+          flex-direction: row;
+          gap: 20px;
+        }
+        .side-grid {
+          grid-template-columns: repeat(2, auto);
+        }
+        .side-left {
+          order: 1;
+        }
+        .center-column {
+          order: 2;
+        }
+        .side-right {
+          order: 3;
+        }
+        .animal-tile {
+          width: 106px;
+        }
+      }
+    </style>
+  <style>.aistudio-hover-highlight { box-shadow: inset 0 0 0 0.5px white, inset 0 0 0 1.5px rgba(128,128,128,0.6) !important; }.aistudio-active-highlight { outline: 2px solid #87a9ff !important; outline-offset: -2px !important; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.3), inset 0 0 0 0.5px rgba(0,0,0,0.3) !important; }.aistudio-generating-blur { filter: blur(5px) grayscale(100%) brightness(28%) !important; transition: filter 0.3s ease; }#aistudio-focus-mode-tag { position: absolute; display: none; align-items: center; gap: 4px; background: #87a9ff; border-radius: 12px; z-index: 10000; padding: 8px; color: #32302c; font-family: Inter, sans-serif; font-size: 14px; font-style: normal; font-weight: 500; line-height: 21px; pointer-events: none; }#aistudio-hover-mode-tag { position: absolute; display: none; align-items: center; gap: 4px; background: rgba(128,128,128,0.6); border-radius: 12px; z-index: 10000; padding: 8px; color: white; font-family: Inter, sans-serif; font-size: 14px; font-style: normal; font-weight: 500; line-height: 21px; pointer-events: none; }.aistudio-img-icon { display: none; vertical-align: middle; pointer-events: auto; cursor: pointer; }.aistudio-img-icon.visible { display: inline-flex; }#aistudio-focus-mode-tag .aistudio-img-icon { position: relative; width: 26px; height: 26px; background: #32302c; border-radius: 6px; margin: -4px -4px -4px 0; }#aistudio-focus-mode-tag .aistudio-img-icon::before { content: ""; position: absolute; top: 4px; left: 4px; width: 18px; height: 18px; background-color: white; -webkit-mask-image: url("https://fonts.gstatic.com/s/i/short-term/release/googlesymbols/edit_fix_auto/default/24px.svg"); -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; mask-image: url("https://fonts.gstatic.com/s/i/short-term/release/googlesymbols/edit_fix_auto/default/24px.svg"); mask-size: contain; mask-repeat: no-repeat; }#aistudio-hover-mode-tag .aistudio-img-icon { position: relative; width: 18px; height: 18px; margin-left: 4px; }#aistudio-hover-mode-tag .aistudio-img-icon::before { content: ""; position: absolute; top: 0; left: 0; width: 18px; height: 18px; background-color: white; -webkit-mask-image: url("https://fonts.gstatic.com/s/i/short-term/release/googlesymbols/edit_fix_auto/default/24px.svg"); -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; mask-image: url("https://fonts.gstatic.com/s/i/short-term/release/googlesymbols/edit_fix_auto/default/24px.svg"); mask-size: contain; mask-repeat: no-repeat; }#aistudio-focus-mode-tag .aistudio-img-icon:hover, #aistudio-hover-mode-tag .aistudio-img-icon:hover { background: #424242 !important; }#aistudio-focus-mode-tag .aistudio-img-icon:active, #aistudio-hover-mode-tag .aistudio-img-icon:active { background: #393f51 !important; }</style></head>
+  <body>
+    <div class="app-root">
+      <!-- Real Natural Landscape Background -->
+      <div class="bg-layer" aria-hidden="true">
+        <img id="meadowBgImg" alt="" referrerpolicy="no-referrer">
+        <div class="bg-overlay"></div>
+      </div>
+
+      <!-- Top Language & Title Bar -->
+      <header class="topbar">
+        <div class="topbar-inner">
+          <button type="button" id="coverTitleBtn" class="title-btn">
+            Il Libro della Giungla
+            <span class="title-accent">– Capitolo 1: Gli Animali Domestici</span>
+          </button>
+          <div class="topbar-actions">
+            <nav id="langNav" class="lang-nav" aria-label="Lingua"></nav>
+            <button type="button" id="downloadPcBtn" class="download-btn" title="Scarica gioco.html sul PC">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span id="downloadPcLabel">Scarica sul PC</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Centered Stage Surrounded on 4 Sides -->
+      <main class="main-stage">
+        <nav class="animal-frame" aria-label="Scegli un animale">
+          <!-- SOPRA -->
+          <div id="topRow" class="row-strip"></div>
+
+          <!-- CENTRO: SINISTRA + VIDEO 300x220 + NOME + DESTRA -->
+          <div class="middle-band">
+            <div id="leftGrid" class="side-grid side-left"></div>
+
+            <div class="center-column">
+              <button type="button" id="mainMediaBtn" class="media-card" aria-label="Gli Animali - ascolta il verso">
+                <div class="media-shadow" aria-hidden="true"></div>
+                <div id="soundBubbleHost"></div>
+                <div id="mediaFrame" class="media-frame"></div>
+              </button>
+
+              <div class="name-wrap">
+                <div id="speakRippleHost"></div>
+                <button type="button" id="nameSpeakBtn" class="name-btn" aria-label="Gli Animali (Italiano)">
+                  <span class="speaker-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                    </svg>
+                  </span>
+                  <span id="nameBtnText"></span>
+                </button>
+              </div>
+            </div>
+
+            <div id="rightGrid" class="side-grid side-right"></div>
+          </div>
+
+          <!-- SOTTO -->
+          <div id="bottomRow" class="row-strip"></div>
+        </nav>
+      </main>
+    </div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        /* ======================== DATA & TRANSLATIONS ======================== */
+        var LANGUAGES = [
+          { code: 'it', label: 'Italiano', speechLang: 'it-IT', dir: 'ltr' },
+          { code: 'en', label: 'English', speechLang: 'en-US', dir: 'ltr' },
+          { code: 'fr', label: 'Français', speechLang: 'fr-FR', dir: 'ltr' },
+          { code: 'es', label: 'Español', speechLang: 'es-ES', dir: 'ltr' },
+          { code: 'ar', label: 'العربية', speechLang: 'ar-SA', dir: 'rtl' },
+          { code: 'de', label: 'Deutsch', speechLang: 'de-DE', dir: 'ltr' },
+        ];
+
+        var COVER_LABELS = {
+          it: 'Gli Animali',
+          en: 'Animals',
+          fr: 'Les Animaux',
+          es: 'Los Animales',
+          ar: 'الحيوانات',
+          de: 'Die Tiere',
+        };
+
+        var ANIMALS = [
+          {
+            id: 'dog',
+            names: { it: 'Cane', en: 'Dog', fr: 'Chien', es: 'Perro', ar: 'كلب', de: 'Hund' },
+            onomatopoeia: { it: 'Bau Bau!', en: 'Woof Woof!', fr: 'Ouaf Ouaf!', es: '¡Guau Guau!', ar: 'هو هو!', de: 'Wau Wau!' },
+          },
+          {
+            id: 'cat',
+            names: { it: 'Gatto', en: 'Cat', fr: 'Chat', es: 'Gato', ar: 'قطة', de: 'Katze' },
+            onomatopoeia: { it: 'Miao!', en: 'Meow!', fr: 'Miaou!', es: '¡Miau!', ar: 'مياو!', de: 'Miau!' },
+          },
+          {
+            id: 'cow',
+            names: { it: 'Mucca', en: 'Cow', fr: 'Vache', es: 'Vaca', ar: 'بقرة', de: 'Kuh' },
+            onomatopoeia: { it: 'Muuu!', en: 'Mooo!', fr: 'Meuh!', es: '¡Muuu!', ar: 'مووو!', de: 'Muh!' },
+          },
+          {
+            id: 'horse',
+            names: { it: 'Cavallo', en: 'Horse', fr: 'Cheval', es: 'Caballo', ar: 'حصان', de: 'Pferd' },
+            onomatopoeia: { it: 'Hiii!', en: 'Neigh!', fr: 'Hii!', es: '¡Hiii!', ar: 'صهيل!', de: 'Wieher!' },
+          },
+          {
+            id: 'sheep',
+            names: { it: 'Pecora', en: 'Sheep', fr: 'Mouton', es: 'Oveja', ar: 'خروف', de: 'Schaf' },
+            onomatopoeia: { it: 'Beee!', en: 'Baaa!', fr: 'Bêê!', es: '¡Beee!', ar: 'باااء!', de: 'Mäh!' },
+          },
+          {
+            id: 'pig',
+            names: { it: 'Maiale', en: 'Pig', fr: 'Cochon', es: 'Cerdo', ar: 'خنزير', de: 'Schwein' },
+            onomatopoeia: { it: 'Oink Oink!', en: 'Oink Oink!', fr: 'Groin Groin!', es: '¡Oinc Oinc!', ar: 'أوينك!', de: 'Grunz Grunz!' },
+          },
+          {
+            id: 'hen',
+            names: { it: 'Gallina', en: 'Hen', fr: 'Poule', es: 'Gallina', ar: 'دجاجة', de: 'Huhn' },
+            onomatopoeia: { it: 'Coccodè!', en: 'Cluck Cluck!', fr: 'Cot Cot!', es: '¡Cocorocó!', ar: 'بق بق!', de: 'Gack Gack!' },
+          },
+          {
+            id: 'duck',
+            names: { it: 'Anatra', en: 'Duck', fr: 'Canard', es: 'Pato', ar: 'بطة', de: 'Ente' },
+            onomatopoeia: { it: 'Qua Qua!', en: 'Quack Quack!', fr: 'Coin Coin!', es: '¡Cuac Cuac!', ar: 'كواك كواك!', de: 'Quak Quak!' },
+          },
+          {
+            id: 'rabbit',
+            names: { it: 'Coniglio', en: 'Rabbit', fr: 'Lapin', es: 'Conejo', ar: 'أرنب', de: 'Kaninchen' },
+            onomatopoeia: { it: 'Boiing!', en: 'Hop Hop!', fr: 'Saut Saut!', es: '¡Boiing!', ar: 'نط نط!', de: 'Hoppel!' },
+          },
+          {
+            id: 'donkey',
+            names: { it: 'Asino', en: 'Donkey', fr: 'Âne', es: 'Burro', ar: 'حمار', de: 'Esel' },
+            onomatopoeia: { it: 'Ih-Oh!', en: 'Hee-Haw!', fr: 'Hi-Han!', es: '¡Hi-Ho!', ar: 'نهيق!', de: 'I-Ah!' },
+          },
+          {
+            id: 'goat',
+            names: { it: 'Capra', en: 'Goat', fr: 'Chèvre', es: 'Cabra', ar: 'ماعز', de: 'Ziege' },
+            onomatopoeia: { it: 'Meee!', en: 'Baa!', fr: 'Bêê!', es: '¡Beee!', ar: 'ماء!', de: 'Mäck!' },
+          },
+          {
+            id: 'rooster',
+            names: { it: 'Gallo', en: 'Rooster', fr: 'Coq', es: 'Gallo', ar: 'ديك', de: 'Hahn' },
+            onomatopoeia: { it: 'Chicchirichì!', en: 'Cock-a-doodle-doo!', fr: 'Cocorico!', es: '¡Kikirikí!', ar: 'كوكو كوكو!', de: 'Kikeriki!' },
+          },
+          {
+            id: 'turkey',
+            names: { it: 'Tacchino', en: 'Turkey', fr: 'Dinde', es: 'Pavo', ar: 'ديك رومي', de: 'Truthahn' },
+            onomatopoeia: { it: 'Glu Glu!', en: 'Gobble Gobble!', fr: 'Glou Glou!', es: '¡Glu Glu!', ar: 'غلو غلو!', de: 'Kollern!' },
+          },
+          {
+            id: 'hamster',
+            names: { it: 'Criceto', en: 'Hamster', fr: 'Hamster', es: 'Hámster', ar: 'هامستر', de: 'Hamster' },
+            onomatopoeia: { it: 'Squit Squit!', en: 'Squeak Squeak!', fr: 'Couic Couic!', es: '¡Cui Cui!', ar: 'صرير!', de: 'Piep Piep!' },
+          },
+          {
+            id: 'pigeon',
+            names: { it: 'Piccione', en: 'Pigeon', fr: 'Pigeon', es: 'Paloma', ar: 'حمامة', de: 'Taube' },
+            onomatopoeia: { it: 'Cru Cru!', en: 'Coo Coo!', fr: 'Roucou!', es: '¡Cucurucú!', ar: 'هديل!', de: 'Gurren!' },
+          },
+          {
+            id: 'parrot',
+            names: { it: 'Pappagallo', en: 'Parrot', fr: 'Perroquet', es: 'Loro', ar: 'ببغاء', de: 'Papagei' },
+            onomatopoeia: { it: 'Cra Cra!', en: 'Squawk!', fr: 'Coa Coa!', es: '¡Cra Cra!', ar: 'كرا كرا!', de: 'Krächz!' },
+          },
+          {
+            id: 'tortoise',
+            names: { it: 'Tartaruga', en: 'Tortoise', fr: 'Tortue', es: 'Tortuga', ar: 'سلحفاة', de: 'Schildkröte' },
+            onomatopoeia: { it: 'Soffio!', en: 'Hiss!', fr: 'Pff!', es: '¡Pff!', ar: 'هس!', de: 'Pff!' },
+          },
+          {
+            id: 'camel',
+            names: { it: 'Cammello', en: 'Camel', fr: 'Chameau', es: 'Camello', ar: 'جمل', de: 'Kamel' },
+            onomatopoeia: { it: 'Grrr!', en: 'Grunt!', fr: 'Grrr!', es: '¡Grrr!', ar: 'رغاء!', de: 'Brumm!' },
+          },
+          {
+            id: 'buffalo',
+            names: { it: 'Bufalo', en: 'Buffalo', fr: 'Buffle', es: 'Búfalo', ar: 'جاموس', de: 'Büffel' },
+            onomatopoeia: { it: 'Muuu!', en: 'Bellow!', fr: 'Meuh!', es: '¡Muuu!', ar: 'خوار!', de: 'Muh!' },
+          },
+          {
+            id: 'quail',
+            names: { it: 'Quaglia', en: 'Quail', fr: 'Caille', es: 'Codorniz', ar: 'سمان', de: 'Wachtel' },
+            onomatopoeia: { it: 'Quic-quirì!', en: 'Whit-whit!', fr: 'Paye-tes-dettes!', es: '¡Pita-pita!', ar: 'شقشق!', de: 'Pick-werwick!' },
+          },
+          {
+            id: 'mouse',
+            names: { it: 'Topo', en: 'Mouse', fr: 'Souris', es: 'Ratón', ar: 'فأر', de: 'Maus' },
+            onomatopoeia: { it: 'Squit Squit!', en: 'Squeak Squeak!', fr: 'Couic Couic!', es: '¡Cui Cui!', ar: 'صرير!', de: 'Piep Piep!' },
+          },
+          {
+            id: 'sparrow',
+            names: { it: 'Passero', en: 'Sparrow', fr: 'Moineau', es: 'Gorrión', ar: 'عصفور', de: 'Spatz' },
+            onomatopoeia: { it: 'Cip Cip!', en: 'Chirp Chirp!', fr: 'Cui Cui!', es: '¡Pío Pío!', ar: 'زقزقة!', de: 'Piep Piep!' },
+          },
+          {
+            id: 'frog',
+            names: { it: 'Rana', en: 'Frog', fr: 'Grenouille', es: 'Rana', ar: 'ضفدع', de: 'Frosch' },
+            onomatopoeia: { it: 'Cra Cra!', en: 'Ribbit!', fr: 'Coâ Coâ!', es: '¡Croac!', ar: 'نقيق!', de: 'Quak Quak!' },
+          },
+          {
+            id: 'owl',
+            names: { it: 'Gufo', en: 'Owl', fr: 'Hibou', es: 'Búho', ar: 'بومة', de: 'Eule' },
+            onomatopoeia: { it: 'Uh-Uh!', en: 'Hoo-Hoo!', fr: 'Hou-Hou!', es: '¡Uh-Uh!', ar: 'هو هو!', de: 'Schuhu!' },
+          },
+          {
+            id: 'lizard',
+            names: { it: 'Lucertola', en: 'Lizard', fr: 'Lézard', es: 'Lagartija', ar: 'سحلية', de: 'Eidechse' },
+            onomatopoeia: { it: 'Tsk Tsk!', en: 'Chirp!', fr: 'Cric Cric!', es: '¡Cric!', ar: 'صوت!', de: 'Zirp!' },
+          },
+        ];
+
+        /* ======================== VERIFIED WIKIMEDIA MEDIA ======================== */
+        var meadowBgUrl =
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Blumenwiese_bei_Obermaiselstein05.jpg/1280px-Blumenwiese_bei_Obermaiselstein05.jpg';
+        var coverPhotoUrl =
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Landwirtschaft%2C_Weidetiere_-_Hochalm.jpg/1280px-Landwirtschaft%2C_Weidetiere_-_Hochalm.jpg';
+
+        var WIKI_PAGE_BY_ANIMAL = {
+          dog: 'Dog',
+          cat: 'Cat',
+          cow: 'Cattle',
+          horse: 'Horse',
+          sheep: 'Sheep',
+          pig: 'Pig',
+          hen: 'Chicken',
+          duck: 'Mallard',
+          rabbit: 'European_rabbit',
+          donkey: 'Donkey',
+          goat: 'Goat',
+          rooster: 'Rooster',
+          turkey: 'Wild_turkey',
+          hamster: 'Hamster',
+          pigeon: 'Rock_dove',
+          parrot: 'Parrot',
+          tortoise: 'Tortoise',
+          camel: 'Camel',
+          buffalo: 'Water_buffalo',
+          quail: 'Common_quail',
+          mouse: 'House_mouse',
+          sparrow: 'House_sparrow',
+          frog: 'Frog',
+          owl: 'Owl',
+          lizard: 'Lizard',
+        };
+
+        var animalPhotos = {
+          dog: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Huskiesatrest.jpg/960px-Huskiesatrest.jpg',
+          cat: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Siam_lilacpoint.jpg/960px-Siam_lilacpoint.jpg',
+          cow: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Cow_%28Fleckvieh_breed%29_Oeschinensee_Slaunger_2009-07-07.jpg/960px-Cow_%28Fleckvieh_breed%29_Oeschinensee_Slaunger_2009-07-07.jpg',
+          horse: 'https://upload.wikimedia.org/wikipedia/commons/d/de/Nokota_Horses_cropped.jpg',
+          sheep: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Flock_of_sheep.jpg/1280px-Flock_of_sheep.jpg',
+          pig: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Pig_farm_Vampula_1.jpg/960px-Pig_farm_Vampula_1.jpg',
+          hen: 'https://upload.wikimedia.org/wikipedia/commons/8/84/Male_and_female_chicken_sitting_together.jpg',
+          duck: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Anas_platyrhynchos_male_female_quadrat.jpg/1280px-Anas_platyrhynchos_male_female_quadrat.jpg',
+          rabbit: 'https://upload.wikimedia.org/wikipedia/commons/5/5f/Oryctolagus_cuniculus_-_euqirneto_-_419737670_%28cropped%29.jpeg',
+          donkey: 'https://upload.wikimedia.org/wikipedia/commons/1/1a/Donkey_in_Clovelly%2C_North_Devon%2C_England.jpg',
+          goat: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Hausziege_04.jpg/960px-Hausziege_04.jpg',
+          rooster: 'https://upload.wikimedia.org/wikipedia/commons/8/84/Male_and_female_chicken_sitting_together.jpg',
+          turkey: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/20260428_tom_wild_turkey_matthaei_botanical_gardens_PD08952.jpg/960px-20260428_tom_wild_turkey_matthaei_botanical_gardens_PD08952.jpg',
+          hamster: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/European_hamster_%28Cricetus_cricetus%29_Meidling.jpg/960px-European_hamster_%28Cricetus_cricetus%29_Meidling.jpg',
+          pigeon: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Columba_livia_%28Rock_Dove%2C_wild%29%2C_Duncansby_Head%2C_Caithness%2C_Scotland_1.jpg/960px-Columba_livia_%28Rock_Dove%2C_wild%29%2C_Duncansby_Head%2C_Caithness%2C_Scotland_1.jpg',
+          parrot: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Rainbow_lorikeet_%28Trichoglossus_moluccanus_moluccanus%29_Sydney.jpg/960px-Rainbow_lorikeet_%28Trichoglossus_moluccanus_moluccanus%29_Sydney.jpg',
+          tortoise: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/A._gigantea_Aldabra_Giant_Tortoise.jpg/960px-A._gigantea_Aldabra_Giant_Tortoise.jpg',
+          camel: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/07._Camel_Profile%2C_near_Silverton%2C_NSW%2C_07.07.2007.jpg/960px-07._Camel_Profile%2C_near_Silverton%2C_NSW%2C_07.07.2007.jpg',
+          buffalo: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Water_buffalo_at_Rinca.jpg/960px-Water_buffalo_at_Rinca.jpg',
+          quail: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Coturnix_coturnix%2C_Fraunberg%2C_Bayern%2C_Deutschland_1%2C_Ausschnitt.jpg/960px-Coturnix_coturnix%2C_Fraunberg%2C_Bayern%2C_Deutschland_1%2C_Ausschnitt.jpg',
+          mouse: 'https://upload.wikimedia.org/wikipedia/commons/8/8f/Mouse_white_background.jpg',
+          sparrow: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/House_sparrow_male_in_Prospect_Park_%2853532%29.jpg/960px-House_sparrow_male_in_Prospect_Park_%2853532%29.jpg',
+          frog: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Red-eyed_Leaf_Frog_%2849661076226%29.jpg/960px-Red-eyed_Leaf_Frog_%2849661076226%29.jpg',
+          owl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Bubo_bubo_sibiricus_-_01.JPG/960px-Bubo_bubo_sibiricus_-_01.JPG',
+          lizard: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Hemidactylus_platyurus_%28Flat-tailed_House_Gecko%29_on_white_background%2C_focus_stacking.jpg/960px-Hemidactylus_platyurus_%28Flat-tailed_House_Gecko%29_on_white_background%2C_focus_stacking.jpg',
+        };
+
+        var animalVideoUrls = {
+          dog: 'https://upload.wikimedia.org/wikipedia/commons/5/5a/Puppiesplaying-tokyoarea-jan7-2020.webm',
+          cat: 'https://upload.wikimedia.org/wikipedia/commons/7/7a/Cat_playing_with_a_laser_pointer.webm',
+          cow: 'https://upload.wikimedia.org/wikipedia/commons/7/76/Cows_in_Saskatchewan.webm',
+          horse: 'https://upload.wikimedia.org/wikipedia/commons/d/d7/Ben_feeding_horses_Dayboro-1.webm',
+          sheep: 'https://upload.wikimedia.org/wikipedia/commons/4/44/Playful_Lambs%2C_Dartmoor.webm',
+          pig: 'https://upload.wikimedia.org/wikipedia/commons/0/06/2023-08-18_ZOO_LJUBLJANA_Sus_scrofa_domesticus_DOMA%C4%8CI_PRA%C5%A0I%C4%8C_4.webm',
+          hen: 'https://upload.wikimedia.org/wikipedia/commons/0/09/2022-08-04_MIRKE_GALLIFORMES_Gallus_gallus_domesticus_DOMA%C4%8CA_KOKO%C5%A0.webm',
+          duck: 'https://upload.wikimedia.org/wikipedia/commons/c/c8/Mallard_Drake_With_Young_%2818955798721%29.webm',
+          rabbit: 'https://upload.wikimedia.org/wikipedia/commons/2/2c/Pet_rabbit_eating_grass.webm',
+          donkey: 'https://upload.wikimedia.org/wikipedia/commons/3/3b/Donkeys_%28Equus_africanus_asinus%29.webm',
+          goat: 'https://upload.wikimedia.org/wikipedia/commons/8/85/2022-10-01_MIRKE_ARTIODACTYLA_Capra_aegagrus_hircus_DOMA%C4%8CA_KOZA.webm',
+          rooster: 'https://upload.wikimedia.org/wikipedia/commons/9/99/Rooster_prancing%2C_pecking.webm',
+          turkey: 'https://upload.wikimedia.org/wikipedia/commons/b/be/Wild_Turkey_%28Meleagris_gallopavo%29.webm',
+          hamster: 'https://upload.wikimedia.org/wikipedia/commons/c/c2/Korenwolf_in_graanveld-Stichting_Natuurbeelden-171343.webm',
+          pigeon: 'https://upload.wikimedia.org/wikipedia/commons/5/59/Columba_livia_%28Madrid%2C_Spain%29_007.webm',
+          parrot: 'https://upload.wikimedia.org/wikipedia/commons/a/ac/Vernal_hangigng_parrot_feeding.webm',
+          tortoise: 'https://upload.wikimedia.org/wikipedia/commons/4/47/Testudinidae_-_Chelonoidis_carbonarius.webm',
+          camel: 'https://upload.wikimedia.org/wikipedia/commons/f/f6/Camelus_dromedarius_in_Skopje_Zoo_2015.webmhd.webm',
+          buffalo: 'https://upload.wikimedia.org/wikipedia/commons/2/2f/Water_buffalo_%28Bubalus_bubalis%29_in_Vietnam.webm',
+          quail: 'https://upload.wikimedia.org/wikipedia/commons/b/ba/Japanese_quail_2023_3_12.webm',
+          mouse: 'https://upload.wikimedia.org/wikipedia/commons/8/8e/Fancy_mouse_%28Mus_musculus%29_in_Avon_Valley.webm',
+          sparrow: 'https://upload.wikimedia.org/wikipedia/commons/a/a7/Male_house_sparrow_in_Pune_-_2.webm',
+          frog: 'https://upload.wikimedia.org/wikipedia/commons/f/fe/2022-06-11_LJUBLJANA_Ur%C5%A1i%C4%8Dev_%C5%A1tradon_SALIENTISA_Rana_lessonae_PISANA_%C5%BDABA.webm',
+          owl: 'https://upload.wikimedia.org/wikipedia/commons/4/4e/Verreaux%27s_Eagle-Owl_%28Bubo_lacteus%29.webm',
+          lizard: 'https://upload.wikimedia.org/wikipedia/commons/c/c6/Common_wall_lizard_%28Podarcis_muralis%29_video.webm',
+        };
+
+        var animalAudioUrls = {
+          dog: 'https://upload.wikimedia.org/wikipedia/commons/a/a2/Barking_of_a_dog.ogg',
+          cat: 'https://upload.wikimedia.org/wikipedia/commons/8/81/Meow_of_a_Siamese_cat_-_freemaster2.wav',
+          cow: 'https://upload.wikimedia.org/wikipedia/commons/4/48/Mudchute_cow_1.ogg',
+          horse: 'https://upload.wikimedia.org/wikipedia/commons/d/db/Wiehern.ogg',
+          sheep: 'https://upload.wikimedia.org/wikipedia/commons/2/2a/Mudchute_sheep_1.ogg',
+          pig: 'https://upload.wikimedia.org/wikipedia/commons/a/ac/Pig_grunt_-_Erdie.ogg',
+          hen: 'https://upload.wikimedia.org/wikipedia/commons/4/44/Hen_announcing_shes_lain_an_egg.ogg',
+          duck: 'https://upload.wikimedia.org/wikipedia/commons/f/fa/Anas_platyrhynchos_-_Mallard_-_XC62258.ogg',
+          rabbit: 'https://upload.wikimedia.org/wikipedia/commons/4/49/Rabbit_oinks_and_squeaks.wav',
+          donkey: 'https://upload.wikimedia.org/wikipedia/commons/2/25/157763_felix-blume_a-donkey-is-braying-in-his-enclosure-in-south-of-france.wav',
+          goat: 'https://upload.wikimedia.org/wikipedia/commons/b/bc/Herd_of_goats_bleating.ogg',
+          rooster: 'https://upload.wikimedia.org/wikipedia/commons/0/0d/Medium_rooster_crowing.ogg',
+          turkey: 'https://upload.wikimedia.org/wikipedia/commons/1/11/Gobbler.ogg',
+          pigeon: 'https://upload.wikimedia.org/wikipedia/commons/0/05/Dove_cooing.ogg',
+          parrot: 'https://upload.wikimedia.org/wikipedia/commons/2/2d/African_grey_parrot_sound.wav',
+          buffalo: 'https://upload.wikimedia.org/wikipedia/commons/1/1a/Buffalo_and_bison_sound_effect.wav',
+          quail: 'https://upload.wikimedia.org/wikipedia/commons/4/4c/Coturnix_coturnix_-_Common_Quail_XC549215.mp3',
+          sparrow: 'https://upload.wikimedia.org/wikipedia/commons/3/37/Passer_domesticus_-_House_Sparrow_XC86749.mp3',
+          frog: 'https://upload.wikimedia.org/wikipedia/commons/9/9f/Single_Frog_Croak.oga',
+          owl: 'https://upload.wikimedia.org/wikipedia/commons/9/94/Maghreb_owl_hooting.wav',
+          lizard: 'https://upload.wikimedia.org/wikipedia/commons/8/8e/Gekko_gecko.wav',
+        };
+
+        var COMMONS_SEARCH_QUERY_BY_ANIMAL = {
+          dog: 'Barking of a dog',
+          cat: 'Meow of a Siamese cat',
+          cow: 'Mudchute cow moo',
+          horse: 'Wiehern neighing horse',
+          sheep: 'Mudchute sheep baa',
+          pig: 'Pig grunt',
+          hen: 'Hen announcing lain egg -rooster -crowing -cock',
+          duck: 'Anas platyrhynchos Mallard XC62258',
+          rabbit: 'Rabbit oinks squeaks',
+          donkey: 'donkey bray',
+          goat: 'goat bleat',
+          rooster: 'rooster crowing',
+          turkey: 'turkey gobble',
+          hamster: 'hamster squeak',
+          pigeon: 'pigeon cooing',
+          parrot: 'parrot squawk',
+          tortoise: 'tortoise sound',
+          camel: 'camel grunt',
+          buffalo: 'water buffalo sound',
+          quail: 'quail call',
+          mouse: 'Mus musculus squeak',
+          sparrow: 'Passer domesticus',
+          frog: 'Single Frog Croak',
+          owl: 'Strigiformes hoot',
+          lizard: 'Gekko gecko',
+        };
+
+        var ANTI_HUMAN_VOICE_PATTERN =
+          /speech|voice|pronunciation|prononciation|talk|say|article|audiobook|podcast|human|words|language|dialect|man bleats|bottle|whiskey|imitating|imitation|en-au|en-us|en-uk|nl-|es-|de-|fr-|it-|uk-|ru-|ar-|idwiki|ll-q|sex|mating|rag|march|band|episode|jockey|pipe/i;
+        var ROOSTER_CROW_PATTERN = /rooster|crowing|kokrhaj|\bcock\b/i;
+
+        /* ======================== SVG FLAG ICONS ======================== */
+        function getFlagSvg(code) {
+          switch (code) {
+            case 'it':
+              return '<svg viewBox="0 0 36 24" aria-hidden="true"><rect width="12" height="24" x="0" fill="#009246"/><rect width="12" height="24" x="12" fill="#FFFFFF"/><rect width="12" height="24" x="24" fill="#CE2B37"/><rect width="36" height="24" fill="none" stroke="rgba(15,23,42,0.12)" stroke-width="1"/></svg>';
+            case 'en':
+              return '<svg viewBox="0 0 36 24" aria-hidden="true"><clipPath id="uk-clip"><rect width="36" height="24" rx="2"/></clipPath><g clip-path="url(#uk-clip)"><rect width="36" height="24" fill="#012169"/><path d="M0 0 L36 24 M36 0 L0 24" stroke="#FFFFFF" stroke-width="5"/><path d="M0 0 L36 24 M36 0 L0 24" stroke="#C8102E" stroke-width="2.5"/><path d="M18 0 V24 M0 12 H36" stroke="#FFFFFF" stroke-width="7"/><path d="M18 0 V24 M0 12 H36" stroke="#C8102E" stroke-width="4"/></g><rect width="36" height="24" fill="none" stroke="rgba(15,23,42,0.12)" stroke-width="1"/></svg>';
+            case 'fr':
+              return '<svg viewBox="0 0 36 24" aria-hidden="true"><rect width="12" height="24" x="0" fill="#0055A4"/><rect width="12" height="24" x="12" fill="#FFFFFF"/><rect width="12" height="24" x="24" fill="#EF4135"/><rect width="36" height="24" fill="none" stroke="rgba(15,23,42,0.12)" stroke-width="1"/></svg>';
+            case 'es':
+              return '<svg viewBox="0 0 36 24" aria-hidden="true"><rect width="36" height="6" y="0" fill="#AA151B"/><rect width="36" height="12" y="6" fill="#F1BF00"/><rect width="36" height="6" y="18" fill="#AA151B"/><rect x="8" y="9" width="4" height="6" rx="1.5" fill="#AA151B"/><circle cx="10" cy="8.5" r="1.4" fill="#F1BF00" stroke="#AA151B" stroke-width="0.7"/><rect width="36" height="24" fill="none" stroke="rgba(15,23,42,0.12)" stroke-width="1"/></svg>';
+            case 'ar':
+              return '<svg viewBox="0 0 36 24" aria-hidden="true"><rect width="36" height="24" fill="#006C35"/><circle cx="15.5" cy="11.5" r="5.5" fill="#FFFFFF"/><circle cx="17.5" cy="11.5" r="4.4" fill="#006C35"/><polygon points="22,8.5 22.8,10.5 24.9,10.6 23.3,11.9 23.8,14 22,12.8 20.2,14 20.7,11.9 19.1,10.6 21.2,10.5" fill="#FFFFFF"/><path d="M11 18.5 H25" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/><rect width="36" height="24" fill="none" stroke="rgba(15,23,42,0.12)" stroke-width="1"/></svg>';
+            case 'de':
+              return '<svg viewBox="0 0 36 24" aria-hidden="true"><rect width="36" height="8" y="0" fill="#111827"/><rect width="36" height="8" y="8" fill="#DD0000"/><rect width="36" height="8" y="16" fill="#FFCE00"/><rect width="36" height="24" fill="none" stroke="rgba(15,23,42,0.12)" stroke-width="1"/></svg>';
+          }
+          return '';
+        }
+
+        /* ======================== WEB AUDIO SYNTHESIZERS ======================== */
+        var sharedAudioCtx = null;
+
+        function getAudioContext() {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!sharedAudioCtx) {
+            sharedAudioCtx = new AudioCtx();
+          }
+          if (sharedAudioCtx.state === 'suspended') {
+            sharedAudioCtx.resume().catch(function () {});
+          }
+          return sharedAudioCtx;
+        }
+
+        function createNoiseBuffer(ctx, durationSec) {
+          var sr = ctx.sampleRate;
+          var len = Math.floor(sr * durationSec);
+          var buf = ctx.createBuffer(1, len, sr);
+          var data = buf.getChannelData(0);
+          for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+          return buf;
+        }
+
+        function synthesizeDogBark(ctx, startTime) {
+          function bark(t, baseF, peakF, dur) {
+            var o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+            o1.type = 'sawtooth'; o2.type = 'triangle';
+            o1.frequency.setValueAtTime(baseF, t);
+            o1.frequency.exponentialRampToValueAtTime(peakF, t + dur * 0.25);
+            o1.frequency.exponentialRampToValueAtTime(baseF * 0.62, t + dur);
+            o2.frequency.setValueAtTime(baseF * 1.5, t);
+            o2.frequency.exponentialRampToValueAtTime(peakF * 1.35, t + dur * 0.25);
+            o2.frequency.exponentialRampToValueAtTime(baseF * 0.85, t + dur);
+            f.type = 'bandpass'; f.frequency.setValueAtTime(650, t);
+            f.frequency.exponentialRampToValueAtTime(1150, t + dur * 0.22);
+            f.frequency.exponentialRampToValueAtTime(360, t + dur);
+            f.Q.setValueAtTime(2.6, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.55, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            o1.connect(f); o2.connect(f); f.connect(g); g.connect(ctx.destination);
+            o1.start(t); o2.start(t);
+            o1.stop(t + dur + 0.02); o2.stop(t + dur + 0.02);
+          }
+          bark(startTime, 250, 460, 0.16);
+          bark(startTime + 0.22, 270, 500, 0.18);
+        }
+
+        function synthesizeCatMeow(ctx, t) {
+          var dur = 0.72, o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), f = ctx.createBiquadFilter(), g = ctx.createGain(), o2g = ctx.createGain();
+          o1.type = 'triangle'; o2.type = 'sine';
+          o1.frequency.setValueAtTime(490, t);
+          o1.frequency.exponentialRampToValueAtTime(790, t + 0.22);
+          o1.frequency.exponentialRampToValueAtTime(710, t + 0.42);
+          o1.frequency.exponentialRampToValueAtTime(420, t + dur);
+          o2.frequency.setValueAtTime(980, t);
+          o2.frequency.exponentialRampToValueAtTime(1580, t + 0.22);
+          o2.frequency.exponentialRampToValueAtTime(840, t + dur);
+          lfo.frequency.setValueAtTime(6.5, t); lg.gain.setValueAtTime(12, t);
+          lfo.connect(lg); lg.connect(o1.frequency);
+          f.type = 'bandpass'; f.frequency.setValueAtTime(950, t);
+          f.frequency.exponentialRampToValueAtTime(1750, t + 0.24);
+          f.frequency.exponentialRampToValueAtTime(720, t + dur); f.Q.setValueAtTime(2.2, t);
+          o2g.gain.setValueAtTime(0.32, t);
+          g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.45, t + 0.09);
+          g.gain.setValueAtTime(0.42, t + 0.45); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o1.connect(f); o2.connect(o2g); o2g.connect(f); f.connect(g); g.connect(ctx.destination);
+          o1.start(t); o2.start(t); lfo.start(t);
+          o1.stop(t + dur + 0.03); o2.stop(t + dur + 0.03); lfo.stop(t + dur + 0.03);
+        }
+
+        function synthesizeCowMoo(ctx, t) {
+          var dur = 1.15, o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), f = ctx.createBiquadFilter(), sg = ctx.createGain(), g = ctx.createGain();
+          o1.type = 'sawtooth'; o2.type = 'triangle';
+          o1.frequency.setValueAtTime(128, t); o1.frequency.linearRampToValueAtTime(142, t + 0.25); o1.frequency.exponentialRampToValueAtTime(102, t + dur);
+          o2.frequency.setValueAtTime(64, t); o2.frequency.linearRampToValueAtTime(71, t + 0.25); o2.frequency.exponentialRampToValueAtTime(51, t + dur);
+          lfo.frequency.setValueAtTime(4.5, t); lg.gain.setValueAtTime(3.2, t); lfo.connect(lg); lg.connect(o1.frequency);
+          f.type = 'lowpass'; f.frequency.setValueAtTime(240, t); f.frequency.linearRampToValueAtTime(560, t + 0.35); f.frequency.exponentialRampToValueAtTime(220, t + dur); f.Q.setValueAtTime(3.4, t);
+          sg.gain.setValueAtTime(0.4, t);
+          g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.5, t + 0.16); g.gain.setValueAtTime(0.46, t + 0.72); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o1.connect(f); o2.connect(sg); sg.connect(f); f.connect(g); g.connect(ctx.destination);
+          o1.start(t); o2.start(t); lfo.start(t);
+          o1.stop(t + dur + 0.03); o2.stop(t + dur + 0.03); lfo.stop(t + dur + 0.03);
+        }
+
+        function synthesizeHorseNeigh(ctx, t) {
+          var dur = 0.95, o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), vLfo = ctx.createOscillator(), vg = ctx.createGain(), tLfo = ctx.createOscillator(), tg = ctx.createGain(), f = ctx.createBiquadFilter(), amp = ctx.createGain(), mg = ctx.createGain(), o2m = ctx.createGain();
+          o1.type = 'sawtooth'; o2.type = 'triangle';
+          o1.frequency.setValueAtTime(760, t); o1.frequency.exponentialRampToValueAtTime(980, t + 0.16); o1.frequency.exponentialRampToValueAtTime(410, t + dur);
+          o2.frequency.setValueAtTime(1140, t); o2.frequency.exponentialRampToValueAtTime(1460, t + 0.16); o2.frequency.exponentialRampToValueAtTime(615, t + dur);
+          vLfo.frequency.setValueAtTime(15, t); vg.gain.setValueAtTime(55, t);
+          vLfo.connect(vg); vg.connect(o1.frequency); vg.connect(o2.frequency);
+          f.type = 'bandpass'; f.frequency.setValueAtTime(1350, t); f.frequency.exponentialRampToValueAtTime(780, t + dur); f.Q.setValueAtTime(2.1, t);
+          amp.gain.setValueAtTime(0.75, t); tLfo.frequency.setValueAtTime(16, t); tg.gain.setValueAtTime(0.25, t); tLfo.connect(tg); tg.connect(amp.gain);
+          mg.gain.setValueAtTime(0.001, t); mg.gain.linearRampToValueAtTime(0.42, t + 0.08); mg.gain.setValueAtTime(0.38, t + 0.55); mg.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o2m.gain.setValueAtTime(0.4, t);
+          o1.connect(f); o2.connect(o2m); o2m.connect(f); f.connect(amp); amp.connect(mg); mg.connect(ctx.destination);
+          o1.start(t); o2.start(t); vLfo.start(t); tLfo.start(t);
+          o1.stop(t + dur + 0.03); o2.stop(t + dur + 0.03); vLfo.stop(t + dur + 0.03); tLfo.stop(t + dur + 0.03);
+        }
+
+        function synthesizeSheepBleat(ctx, t) {
+          var dur = 0.82, o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), lfo = ctx.createOscillator(), pv = ctx.createGain(), fm = ctx.createGain(), f = ctx.createBiquadFilter(), o2m = ctx.createGain(), g = ctx.createGain();
+          o1.type = 'sawtooth'; o2.type = 'square';
+          o1.frequency.setValueAtTime(295, t); o1.frequency.linearRampToValueAtTime(310, t + 0.15); o1.frequency.exponentialRampToValueAtTime(255, t + dur);
+          o2.frequency.setValueAtTime(590, t); o2.frequency.exponentialRampToValueAtTime(510, t + dur);
+          lfo.frequency.setValueAtTime(18, t); pv.gain.setValueAtTime(18, t); fm.gain.setValueAtTime(320, t);
+          f.type = 'bandpass'; f.frequency.setValueAtTime(1100, t); f.Q.setValueAtTime(2.4, t);
+          lfo.connect(pv); pv.connect(o1.frequency); lfo.connect(fm); fm.connect(f.frequency);
+          o2m.gain.setValueAtTime(0.22, t);
+          g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.42, t + 0.07); g.gain.setValueAtTime(0.38, t + 0.56); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o1.connect(f); o2.connect(o2m); o2m.connect(f); f.connect(g); g.connect(ctx.destination);
+          o1.start(t); o2.start(t); lfo.start(t);
+          o1.stop(t + dur + 0.03); o2.stop(t + dur + 0.03); lfo.stop(t + dur + 0.03);
+        }
+
+        function synthesizePigGrunt(ctx, startTime) {
+          function oink(t, dur, sf, pf) {
+            var o = ctx.createOscillator(), m = ctx.createOscillator(), mg = ctx.createGain(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+            o.type = 'sawtooth'; o.frequency.setValueAtTime(sf, t); o.frequency.exponentialRampToValueAtTime(pf, t + dur * 0.55); o.frequency.exponentialRampToValueAtTime(sf * 0.85, t + dur);
+            m.frequency.setValueAtTime(34, t); mg.gain.setValueAtTime(28, t); m.connect(mg); mg.connect(o.frequency);
+            f.type = 'bandpass'; f.frequency.setValueAtTime(420, t); f.frequency.exponentialRampToValueAtTime(760, t + dur * 0.5); f.frequency.exponentialRampToValueAtTime(360, t + dur); f.Q.setValueAtTime(3.2, t);
+            g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.55, t + 0.03); g.gain.setValueAtTime(0.45, t + dur * 0.65); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            o.connect(f); f.connect(g); g.connect(ctx.destination);
+            o.start(t); m.start(t); o.stop(t + dur + 0.02); m.stop(t + dur + 0.02);
+          }
+          oink(startTime, 0.22, 118, 165);
+          oink(startTime + 0.28, 0.24, 128, 180);
+        }
+
+        function synthesizeHenCluck(ctx, startTime) {
+          function cluck(t, sf, pf, dur) {
+            var o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+            o.type = 'triangle'; o.frequency.setValueAtTime(sf, t); o.frequency.exponentialRampToValueAtTime(pf, t + dur * 0.3); o.frequency.exponentialRampToValueAtTime(sf * 0.72, t + dur);
+            f.type = 'bandpass'; f.frequency.setValueAtTime(980, t); f.frequency.exponentialRampToValueAtTime(1450, t + dur * 0.35); f.Q.setValueAtTime(3.0, t);
+            g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.55, t + 0.015); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            o.connect(f); f.connect(g); g.connect(ctx.destination);
+            o.start(t); o.stop(t + dur + 0.02);
+          }
+          cluck(startTime, 420, 560, 0.09);
+          cluck(startTime + 0.13, 440, 590, 0.09);
+          cluck(startTime + 0.26, 460, 620, 0.09);
+          cluck(startTime + 0.42, 390, 680, 0.22);
+        }
+
+        function synthesizeDuckQuack(ctx, startTime) {
+          function quack(t, dur) {
+            var o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter(), o2m = ctx.createGain(), g = ctx.createGain();
+            o1.type = 'sawtooth'; o2.type = 'square';
+            o1.frequency.setValueAtTime(340, t); o1.frequency.exponentialRampToValueAtTime(265, t + dur);
+            o2.frequency.setValueAtTime(680, t); o2.frequency.exponentialRampToValueAtTime(530, t + dur);
+            f.type = 'bandpass'; f.frequency.setValueAtTime(1650, t); f.frequency.exponentialRampToValueAtTime(720, t + dur); f.Q.setValueAtTime(4.6, t);
+            o2m.gain.setValueAtTime(0.28, t);
+            g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.55, t + 0.02); g.gain.setValueAtTime(0.42, t + dur * 0.55); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            o1.connect(f); o2.connect(o2m); o2m.connect(f); f.connect(g); g.connect(ctx.destination);
+            o1.start(t); o2.start(t); o1.stop(t + dur + 0.02); o2.stop(t + dur + 0.02);
+          }
+          quack(startTime, 0.2);
+          quack(startTime + 0.28, 0.24);
+        }
+
+        function synthesizeRabbitHopSqueak(ctx, startTime) {
+          function squeak(t, sf, pf) {
+            var o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = 'sine'; o.frequency.setValueAtTime(sf, t); o.frequency.exponentialRampToValueAtTime(pf, t + 0.055); o.frequency.exponentialRampToValueAtTime(sf * 0.9, t + 0.12);
+            g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.32, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+            o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.14);
+          }
+          squeak(startTime, 920, 1280);
+          squeak(startTime + 0.15, 980, 1360);
+          var ho = ctx.createOscillator(), hg = ctx.createGain();
+          ho.type = 'triangle'; ho.frequency.setValueAtTime(220, startTime + 0.3); ho.frequency.exponentialRampToValueAtTime(520, startTime + 0.52);
+          hg.gain.setValueAtTime(0.001, startTime + 0.3); hg.gain.linearRampToValueAtTime(0.36, startTime + 0.33); hg.gain.exponentialRampToValueAtTime(0.001, startTime + 0.56);
+          ho.connect(hg); hg.connect(ctx.destination); ho.start(startTime + 0.3); ho.stop(startTime + 0.58);
+        }
+
+        function synthesizeDonkeyBray(ctx, startTime) {
+          var o1 = ctx.createOscillator(), f1 = ctx.createBiquadFilter(), g1 = ctx.createGain();
+          o1.type = 'sawtooth'; o1.frequency.setValueAtTime(440, startTime); o1.frequency.exponentialRampToValueAtTime(640, startTime + 0.14); o1.frequency.exponentialRampToValueAtTime(500, startTime + 0.3);
+          f1.type = 'bandpass'; f1.frequency.setValueAtTime(1250, startTime); f1.Q.setValueAtTime(2.8, startTime);
+          g1.gain.setValueAtTime(0.001, startTime); g1.gain.linearRampToValueAtTime(0.45, startTime + 0.04); g1.gain.exponentialRampToValueAtTime(0.001, startTime + 0.32);
+          o1.connect(f1); f1.connect(g1); g1.connect(ctx.destination); o1.start(startTime); o1.stop(startTime + 0.34);
+
+          var t2 = startTime + 0.36, dur2 = 0.52, o2 = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), f2 = ctx.createBiquadFilter(), g2 = ctx.createGain();
+          o2.type = 'sawtooth'; o2.frequency.setValueAtTime(250, t2); o2.frequency.exponentialRampToValueAtTime(155, t2 + dur2);
+          lfo.frequency.setValueAtTime(22, t2); lg.gain.setValueAtTime(16, t2); lfo.connect(lg); lg.connect(o2.frequency);
+          f2.type = 'bandpass'; f2.frequency.setValueAtTime(680, t2); f2.frequency.exponentialRampToValueAtTime(420, t2 + dur2); f2.Q.setValueAtTime(2.5, t2);
+          g2.gain.setValueAtTime(0.001, t2); g2.gain.linearRampToValueAtTime(0.5, t2 + 0.05); g2.gain.setValueAtTime(0.45, t2 + dur2 * 0.65); g2.gain.exponentialRampToValueAtTime(0.001, t2 + dur2);
+          o2.connect(f2); f2.connect(g2); g2.connect(ctx.destination);
+          o2.start(t2); lfo.start(t2); o2.stop(t2 + dur2 + 0.02); lfo.stop(t2 + dur2 + 0.02);
+        }
+
+        function synthesizeGoatBleat(ctx, t) {
+          var dur = 0.56, o = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(370, t); o.frequency.exponentialRampToValueAtTime(430, t + 0.14); o.frequency.exponentialRampToValueAtTime(325, t + dur);
+          lfo.frequency.setValueAtTime(19, t); lg.gain.setValueAtTime(28, t); lfo.connect(lg); lg.connect(o.frequency);
+          f.type = 'bandpass'; f.frequency.setValueAtTime(1100, t); f.Q.setValueAtTime(3.2, t);
+          g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.42, t + 0.04); g.gain.setValueAtTime(0.4, t + dur * 0.72); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(f); f.connect(g); g.connect(ctx.destination);
+          o.start(t); lfo.start(t); o.stop(t + dur + 0.02); lfo.stop(t + dur + 0.02);
+        }
+
+        function synthesizeRoosterCrow(ctx, startTime) {
+          var notes = [
+            { o: 0.0, d: 0.14, fs: 520, fe: 620 },
+            { o: 0.18, d: 0.14, fs: 620, fe: 740 },
+            { o: 0.36, d: 0.16, fs: 720, fe: 880 },
+            { o: 0.56, d: 0.52, fs: 880, fe: 560 },
+          ];
+          notes.forEach(function (n) {
+            var t = startTime + n.o, osc = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(n.fs, t); osc.frequency.exponentialRampToValueAtTime(n.fe, t + n.d);
+            f.type = 'bandpass'; f.frequency.setValueAtTime(1600, t); f.Q.setValueAtTime(2.6, t);
+            g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.42, t + 0.03); g.gain.setValueAtTime(0.38, t + n.d * 0.68); g.gain.exponentialRampToValueAtTime(0.001, t + n.d);
+            osc.connect(f); f.connect(g); g.connect(ctx.destination);
+            osc.start(t); osc.stop(t + n.d + 0.02);
+          });
+        }
+
+        function synthesizeTurkeyGobble(ctx, t) {
+          var dur = 0.65, o = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(320, t); o.frequency.exponentialRampToValueAtTime(235, t + dur);
+          lfo.frequency.setValueAtTime(24, t); lg.gain.setValueAtTime(75, t); lfo.connect(lg); lg.connect(o.frequency);
+          f.type = 'bandpass'; f.frequency.setValueAtTime(820, t); f.Q.setValueAtTime(2.4, t);
+          g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.45, t + 0.04); g.gain.setValueAtTime(0.42, t + dur * 0.72); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(f); f.connect(g); g.connect(ctx.destination);
+          o.start(t); lfo.start(t); o.stop(t + dur + 0.02); lfo.stop(t + dur + 0.02);
+        }
+
+        function synthesizeToneSeries(ctx, startTime, list, type, maxGain) {
+          list.forEach(function (n) {
+            var t = startTime + n.o, o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = type || 'sine';
+            o.frequency.setValueAtTime(n.f1, t);
+            o.frequency.exponentialRampToValueAtTime(n.f2, t + n.d * 0.55);
+            if (n.f3) o.frequency.exponentialRampToValueAtTime(n.f3, t + n.d);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(maxGain || 0.34, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, t + n.d);
+            o.connect(g); g.connect(ctx.destination);
+            o.start(t); o.stop(t + n.d + 0.02);
+          });
+        }
+
+        function synthesizeTortoiseGrunt(ctx, t) {
+          var n = ctx.createBufferSource();
+          n.buffer = createNoiseBuffer(ctx, 0.45);
+          var f = ctx.createBiquadFilter(), g = ctx.createGain();
+          f.type = 'bandpass'; f.frequency.setValueAtTime(420, t); f.frequency.exponentialRampToValueAtTime(240, t + 0.45); f.Q.setValueAtTime(2.0, t);
+          g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.32, t + 0.06); g.gain.exponentialRampToValueAtTime(0.001, t + 0.44);
+          n.connect(f); f.connect(g); g.connect(ctx.destination);
+          n.start(t); n.stop(t + 0.45);
+        }
+
+        function synthesizeCamelGrunt(ctx, t) {
+          var dur = 0.72, o = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(115, t); o.frequency.exponentialRampToValueAtTime(145, t + 0.2); o.frequency.exponentialRampToValueAtTime(88, t + dur);
+          lfo.frequency.setValueAtTime(16, t); lg.gain.setValueAtTime(14, t); lfo.connect(lg); lg.connect(o.frequency);
+          f.type = 'lowpass'; f.frequency.setValueAtTime(420, t);
+          g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.48, t + 0.08); g.gain.setValueAtTime(0.42, t + dur * 0.65); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(f); f.connect(g); g.connect(ctx.destination);
+          o.start(t); lfo.start(t); o.stop(t + dur + 0.02); lfo.stop(t + dur + 0.02);
+        }
+
+        function synthesizeBuffaloBellow(ctx, t) {
+          var dur = 0.88, o = ctx.createOscillator(), s = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(98, t); o.frequency.exponentialRampToValueAtTime(124, t + 0.25); o.frequency.exponentialRampToValueAtTime(82, t + dur);
+          s.type = 'triangle'; s.frequency.setValueAtTime(65, t); s.frequency.exponentialRampToValueAtTime(55, t + dur);
+          f.type = 'lowpass'; f.frequency.setValueAtTime(340, t);
+          g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.5, t + 0.1); g.gain.setValueAtTime(0.46, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(f); s.connect(f); f.connect(g); g.connect(ctx.destination);
+          o.start(t); s.start(t); o.stop(t + dur + 0.02); s.stop(t + dur + 0.02);
+        }
+
+        function synthesizeParrotSquawk(ctx, startTime) {
+          [{ o: 0.0, d: 0.18, fs: 920, fp: 1480, fe: 780 }, { o: 0.24, d: 0.24, fs: 1050, fp: 1620, fe: 820 }].forEach(function (n) {
+            var t = startTime + n.o, osc = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(n.fs, t); osc.frequency.exponentialRampToValueAtTime(n.fp, t + n.d * 0.35); osc.frequency.exponentialRampToValueAtTime(n.fe, t + n.d);
+            f.type = 'bandpass'; f.frequency.setValueAtTime(1750, t); f.Q.setValueAtTime(3.0, t);
+            g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.42, t + 0.025); g.gain.exponentialRampToValueAtTime(0.001, t + n.d);
+            osc.connect(f); f.connect(g); g.connect(ctx.destination);
+            osc.start(t); osc.stop(t + n.d + 0.02);
+          });
+        }
+
+        function synthesizeFrogCroak(ctx, startTime) {
+          [{ o: 0.0, d: 0.18, fs: 135, fe: 240 }, { o: 0.26, d: 0.24, fs: 145, fe: 280 }].forEach(function (n) {
+            var t = startTime + n.o, osc = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(n.fs, t); osc.frequency.exponentialRampToValueAtTime(n.fe, t + n.d);
+            f.type = 'bandpass'; f.frequency.setValueAtTime(480, t); f.Q.setValueAtTime(3.0, t);
+            g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.45, t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, t + n.d);
+            osc.connect(f); f.connect(g); g.connect(ctx.destination);
+            osc.start(t); osc.stop(t + n.d + 0.02);
+          });
+        }
+
+        function playAnimalSoundSynth(animalId) {
+          var ctx = getAudioContext();
+          if (!ctx) return;
+          var now = ctx.currentTime + 0.02;
+          switch (animalId) {
+            case 'dog': synthesizeDogBark(ctx, now); break;
+            case 'cat': synthesizeCatMeow(ctx, now); break;
+            case 'cow': synthesizeCowMoo(ctx, now); break;
+            case 'horse': synthesizeHorseNeigh(ctx, now); break;
+            case 'sheep': synthesizeSheepBleat(ctx, now); break;
+            case 'pig': synthesizePigGrunt(ctx, now); break;
+            case 'hen': synthesizeHenCluck(ctx, now); break;
+            case 'duck': synthesizeDuckQuack(ctx, now); break;
+            case 'rabbit': synthesizeRabbitHopSqueak(ctx, now); break;
+            case 'donkey': synthesizeDonkeyBray(ctx, now); break;
+            case 'goat': synthesizeGoatBleat(ctx, now); break;
+            case 'rooster': synthesizeRoosterCrow(ctx, now); break;
+            case 'turkey': synthesizeTurkeyGobble(ctx, now); break;
+            case 'hamster':
+              synthesizeToneSeries(ctx, now, [
+                { o: 0.0, f1: 1550, f2: 2050, f3: 1430, d: 0.08 },
+                { o: 0.11, f1: 1650, f2: 2200, f3: 1520, d: 0.08 },
+                { o: 0.24, f1: 1480, f2: 1920, f3: 1360, d: 0.09 },
+                { o: 0.37, f1: 1700, f2: 2250, f3: 1560, d: 0.09 },
+              ], 'sine', 0.32);
+              break;
+            case 'pigeon':
+              synthesizeToneSeries(ctx, now, [
+                { o: 0.0, f1: 420, f2: 470, d: 0.18 },
+                { o: 0.22, f1: 460, f2: 520, d: 0.28 },
+                { o: 0.56, f1: 450, f2: 390, d: 0.24 },
+              ], 'triangle', 0.36);
+              break;
+            case 'parrot': synthesizeParrotSquawk(ctx, now); break;
+            case 'tortoise': synthesizeTortoiseGrunt(ctx, now); break;
+            case 'camel': synthesizeCamelGrunt(ctx, now); break;
+            case 'buffalo': synthesizeBuffaloBellow(ctx, now); break;
+            case 'quail':
+              synthesizeToneSeries(ctx, now, [
+                { o: 0.0, f1: 1550, f2: 1950, d: 0.11 },
+                { o: 0.15, f1: 1200, f2: 1350, d: 0.08 },
+                { o: 0.27, f1: 1650, f2: 2180, d: 0.14 },
+              ], 'sine', 0.36);
+              break;
+            case 'mouse':
+              synthesizeToneSeries(ctx, now, [
+                { o: 0.0, f1: 2100, f2: 2800, f3: 1900, d: 0.065 },
+                { o: 0.09, f1: 2250, f2: 2950, f3: 2050, d: 0.065 },
+                { o: 0.2, f1: 2050, f2: 2650, f3: 1850, d: 0.075 },
+              ], 'sine', 0.28);
+              break;
+            case 'sparrow':
+              synthesizeToneSeries(ctx, now, [
+                { o: 0.0, f1: 2500, f2: 3500, f3: 2500, d: 0.08 },
+                { o: 0.13, f1: 2650, f2: 3750, f3: 2650, d: 0.085 },
+                { o: 0.28, f1: 2450, f2: 3400, f3: 2450, d: 0.09 },
+              ], 'sine', 0.3);
+              break;
+            case 'frog': synthesizeFrogCroak(ctx, now); break;
+            case 'owl':
+              synthesizeToneSeries(ctx, now, [
+                { o: 0.0, f1: 390, f2: 420, d: 0.22 },
+                { o: 0.34, f1: 410, f2: 345, d: 0.48 },
+              ], 'sine', 0.4);
+              break;
+            case 'lizard':
+              synthesizeToneSeries(ctx, now, [
+                { o: 0.0, f1: 1450, f2: 850, d: 0.075 },
+                { o: 0.14, f1: 1450, f2: 850, d: 0.075 },
+                { o: 0.28, f1: 1450, f2: 850, d: 0.075 },
+              ], 'triangle', 0.34);
+              break;
+          }
+        }
+
+        /* ======================== REAL ANIMAL AUDIO & TTS ======================== */
+        var activeAnimalAudio = null;
+        var activeAudioStopTimer = null;
+
+        function playRealAnimalAudio(audioUrl, fallbackAnimalId) {
+          if (activeAudioStopTimer !== null) {
+            clearTimeout(activeAudioStopTimer);
+            activeAudioStopTimer = null;
+          }
+          if (activeAnimalAudio) {
+            activeAnimalAudio.pause();
+            activeAnimalAudio.currentTime = 0;
+            activeAnimalAudio = null;
+          }
+
+          if (!audioUrl || typeof Audio === 'undefined') {
+            playAnimalSoundSynth(fallbackAnimalId);
+            return;
+          }
+
+          try {
+            var audio = new Audio(audioUrl);
+            audio.volume = 1.0;
+            activeAnimalAudio = audio;
+
+            activeAudioStopTimer = setTimeout(function () {
+              if (activeAnimalAudio === audio) {
+                audio.pause();
+                audio.currentTime = 0;
+                activeAnimalAudio = null;
+              }
+            }, 5000);
+
+            audio.addEventListener('ended', function () {
+              if (activeAnimalAudio === audio) activeAnimalAudio = null;
+              if (activeAudioStopTimer !== null) {
+                clearTimeout(activeAudioStopTimer);
+                activeAudioStopTimer = null;
+              }
+            });
+
+            var p = audio.play();
+            if (p && typeof p.catch === 'function') {
+              p.catch(function () {
+                playAnimalSoundSynth(fallbackAnimalId);
+              });
+            }
+          } catch (e) {
+            playAnimalSoundSynth(fallbackAnimalId);
+          }
+        }
+
+        var FEMALE_VOICE_KEYWORDS = [
+          'female', 'woman', 'donna', 'femme', 'mujer', 'frau',
+          'alice', 'federica', 'elsa', 'isabella', 'paola', 'silvia', 'giulia', 'bianca',
+          'samantha', 'victoria', 'karen', 'serena', 'aria', 'jenny', 'sonia', 'libby', 'ava', 'allison', 'kate', 'fiona', 'moira', 'tessa', 'zira', 'hazel', 'susan',
+          'amelie', 'amélie', 'audrey', 'aurelie', 'aurélie', 'denise', 'marie', 'celine', 'céline', 'hortense', 'julie', 'vivienne',
+          'monica', 'mónica', 'paulina', 'elena', 'elvira', 'laura', 'lucia', 'lucía', 'conchita', 'helena', 'sabina',
+          'salma', 'mariam', 'laila', 'layla', 'zariyah', 'amina', 'fatima', 'rana', 'nour', 'hoda', 'zeina',
+          'anna', 'petra', 'katja', 'amala', 'hedda', 'marlene', 'vicki', 'gisela', 'maja'
+        ];
+        var MALE_VOICE_KEYWORDS = [
+          'male', 'man', 'uomo', 'homme', 'hombre', 'mann',
+          'luca', 'cosimo', 'diego', 'alex', 'daniel', 'thomas', 'jorge', 'tarik', 'maged', 'naayf', 'hamed', 'shakir',
+          'hans', 'stefan', 'markus', 'david', 'mark', 'george', 'paul', 'henri', 'alvaro'
+        ];
+
+        function selectBestFemaleVoice(voices, speechLang) {
+          var targetLang = speechLang.toLowerCase();
+          var baseLang = targetLang.split('-')[0];
+          var langVoices = voices.filter(function (v) {
+            var vl = (v.lang || '').toLowerCase();
+            return vl === targetLang || vl.indexOf(baseLang + '-') === 0 || vl === baseLang;
+          });
+          if (!langVoices.length) return null;
+
+          var best = langVoices[0];
+          var bestScore = -Infinity;
+          langVoices.forEach(function (v) {
+            var name = (v.name || '').toLowerCase();
+            var vl = (v.lang || '').toLowerCase();
+            var score = 0;
+            if (vl === targetLang) score += 20;
+            if (name.indexOf('natural') !== -1 || name.indexOf('neural') !== -1) score += 60;
+            if (name.indexOf('online') !== -1 || name.indexOf('enhanced') !== -1 || name.indexOf('premium') !== -1) score += 35;
+            if (name.indexOf('google') !== -1) score += 30;
+            if (FEMALE_VOICE_KEYWORDS.some(function (kw) { return name.indexOf(kw) !== -1; })) score += 100;
+            if (MALE_VOICE_KEYWORDS.some(function (kw) { return new RegExp('\\b' + kw + '\\b', 'i').test(name); })) score -= 100;
+            if (score > bestScore) {
+              bestScore = score;
+              best = v;
+            }
+          });
+          return best;
+        }
+
+        var activeTtsAudio = null;
+
+        function stopActiveTtsAudio() {
+          if (activeTtsAudio) {
+            activeTtsAudio.pause();
+            activeTtsAudio.currentTime = 0;
+            activeTtsAudio = null;
+          }
+        }
+
+        function playFreeTtsFallback(text, baseLang, onStart, onEnd) {
+          stopActiveTtsAudio();
+          if (typeof Audio === 'undefined') {
+            onStart();
+            setTimeout(onEnd, 700);
+            return;
+          }
+          var ttsUrl =
+            'https://translate.google.com/translate_tts?ie=UTF-8' +
+            '&tl=' + encodeURIComponent(baseLang) +
+            '&client=tw-ob' +
+            '&q=' + encodeURIComponent(text);
+
+          var audio = new Audio(ttsUrl);
+          audio.volume = 1.0;
+          activeTtsAudio = audio;
+
+          var done = false;
+          function finish() {
+            if (done) return;
+            done = true;
+            if (activeTtsAudio === audio) activeTtsAudio = null;
+            onEnd();
+          }
+
+          audio.addEventListener('ended', finish);
+          audio.addEventListener('error', finish);
+          onStart();
+          var p = audio.play();
+          if (p && typeof p.catch === 'function') p.catch(finish);
+          setTimeout(finish, 4000);
+        }
+
+        function speakAnimalName(text, speechLang, onStart, onEnd) {
+          var baseLang = speechLang.toLowerCase().split('-')[0];
+          stopActiveTtsAudio();
+
+          if (!('speechSynthesis' in window)) {
+            playFreeTtsFallback(text, baseLang, onStart, onEnd);
+            return;
+          }
+
+          var synth = window.speechSynthesis;
+          synth.cancel();
+          var voices = synth.getVoices();
+          var preferredVoice = selectBestFemaleVoice(voices, speechLang);
+
+          if (!preferredVoice) {
+            playFreeTtsFallback(text, baseLang, onStart, onEnd);
+            return;
+          }
+
+          var utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = speechLang;
+          utterance.voice = preferredVoice;
+          utterance.rate = 0.88;
+          utterance.pitch = 1.08;
+          utterance.volume = 1;
+
+          var finished = false;
+          var startedAt = 0;
+          function finish() {
+            if (finished) return;
+            finished = true;
+            onEnd();
+          }
+
+          utterance.onstart = function () {
+            startedAt = performance.now();
+            onStart();
+          };
+          utterance.onend = function () {
+            var elapsed = startedAt > 0 ? performance.now() - startedAt : 0;
+            if (elapsed > 0 && elapsed < 120 && !finished) {
+              finished = true;
+              playFreeTtsFallback(text, baseLang, onStart, onEnd);
+              return;
+            }
+            finish();
+          };
+          utterance.onerror = function () {
+            if (finished) return;
+            finished = true;
+            playFreeTtsFallback(text, baseLang, onStart, onEnd);
+          };
+
+          onStart();
+          synth.speak(utterance);
+
+          if (baseLang === 'ar') {
+            setTimeout(function () {
+              if (startedAt === 0 && !finished) {
+                finished = true;
+                synth.cancel();
+                playFreeTtsFallback(text, baseLang, onStart, onEnd);
+              }
+            }, 400);
+          }
+
+          setTimeout(finish, 2800);
+        }
+
+        /* ======================== WIKIMEDIA LIVE REFRESH ======================== */
+        function searchWikimediaAnimalAudio(animalId) {
+          if (animalAudioUrls[animalId]) {
+            return Promise.resolve(animalAudioUrls[animalId]);
+          }
+          var query = COMMONS_SEARCH_QUERY_BY_ANIMAL[animalId];
+          var url =
+            'https://commons.wikimedia.org/w/api.php?action=query' +
+            '&generator=search&gsrnamespace=6&gsrlimit=12' +
+            '&gsrsearch=' + encodeURIComponent(query + ' filetype:audio') +
+            '&prop=imageinfo&iiprop=url|mime|size|extmetadata&format=json&origin=*';
+
+          return fetch(url)
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+              if (!data || !data.query || !data.query.pages) return null;
+              var pages = Object.keys(data.query.pages).map(function (k) { return data.query.pages[k]; });
+              var candidates = pages
+                .map(function (p) {
+                  var info = (p.imageinfo && p.imageinfo[0]) || {};
+                  var rawDesc = (info.extmetadata && info.extmetadata.ImageDescription && info.extmetadata.ImageDescription.value) || '';
+                  return {
+                    title: p.title || '',
+                    description: rawDesc.replace(/<[^>]+>/g, ' ').trim(),
+                    url: info.url || '',
+                    mime: info.mime || '',
+                    duration: info.duration || 0,
+                  };
+                })
+                .filter(function (c) {
+                  if (!c.url) return false;
+                  var combined = c.title + ' ' + c.description;
+                  if (ANTI_HUMAN_VOICE_PATTERN.test(combined)) return false;
+                  if (animalId === 'hen' && ROOSTER_CROW_PATTERN.test(combined)) return false;
+                  return c.duration >= 0.25 && c.duration <= 15;
+                });
+              if (!candidates.length) return null;
+              animalAudioUrls[animalId] = candidates[0].url;
+              return candidates[0].url;
+            })
+            .catch(function () { return null; });
+        }
+
+        function refreshPhotosFromWikipedia() {
+          var ids = Object.keys(WIKI_PAGE_BY_ANIMAL);
+          var titles = ids.map(function (id) { return WIKI_PAGE_BY_ANIMAL[id]; }).join('|');
+          var url =
+            'https://en.wikipedia.org/w/api.php?action=query' +
+            '&titles=' + encodeURIComponent(titles) +
+            '&prop=pageimages&piprop=thumbnail|original&pithumbsize=1200' +
+            '&redirects=1&format=json&origin=*';
+
+          fetch(url)
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+              if (!data || !data.query || !data.query.pages) return;
+              var pages = Object.keys(data.query.pages).map(function (k) { return data.query.pages[k]; });
+              var pageByTitle = {};
+              pages.forEach(function (p) {
+                if (p.title) pageByTitle[p.title.toLowerCase()] = p;
+              });
+              var redirectMap = {};
+              (data.query.redirects || []).forEach(function (r) {
+                redirectMap[r.from.toLowerCase()] = r.to.toLowerCase();
+              });
+              var changed = false;
+              ids.forEach(function (id) {
+                var raw = WIKI_PAGE_BY_ANIMAL[id].replace(/_/g, ' ').toLowerCase();
+                var resolved = redirectMap[raw] || raw;
+                var page = pageByTitle[resolved] || pageByTitle[raw];
+                var src = (page && page.thumbnail && page.thumbnail.source) || (page && page.original && page.original.source);
+                if (src && animalPhotos[id] !== src) {
+                  animalPhotos[id] = src;
+                  changed = true;
+                }
+              });
+              if (changed) render();
+            })
+            .catch(function () {});
+        }
+
+        /* ======================== APPLICATION STATE & RENDER ======================== */
+        var state = {
+          selectedLang: 'it',
+          selectedAnimalId: null,
+          isZoomed: false,
+          isSpeaking: false,
+          brokenPhotos: {},
+          brokenVideos: {},
+        };
+        var zoomTimer = null;
+
+        var meadowBgImg = document.getElementById('meadowBgImg');
+        var coverTitleBtn = document.getElementById('coverTitleBtn');
+        var langNav = document.getElementById('langNav');
+        var downloadPcBtn = document.getElementById('downloadPcBtn');
+        var downloadPcLabel = document.getElementById('downloadPcLabel');
+        var topRow = document.getElementById('topRow');
+        var leftGrid = document.getElementById('leftGrid');
+        var rightGrid = document.getElementById('rightGrid');
+        var bottomRow = document.getElementById('bottomRow');
+        var mainMediaBtn = document.getElementById('mainMediaBtn');
+        var soundBubbleHost = document.getElementById('soundBubbleHost');
+        var mediaFrame = document.getElementById('mediaFrame');
+        var speakRippleHost = document.getElementById('speakRippleHost');
+        var nameSpeakBtn = document.getElementById('nameSpeakBtn');
+        var nameBtnText = document.getElementById('nameBtnText');
+
+        meadowBgImg.src = meadowBgUrl;
+
+        function getActiveLanguage() {
+          for (var i = 0; i < LANGUAGES.length; i++) {
+            if (LANGUAGES[i].code === state.selectedLang) return LANGUAGES[i];
+          }
+          return LANGUAGES[0];
+        }
+
+        function getActiveAnimal() {
+          if (!state.selectedAnimalId) return null;
+          for (var i = 0; i < ANIMALS.length; i++) {
+            if (ANIMALS[i].id === state.selectedAnimalId) return ANIMALS[i];
+          }
+          return null;
+        }
+
+        function createSmallAnimalTile(animal, dir) {
+          var label = animal.names[state.selectedLang];
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'animal-tile';
+          btn.dir = dir;
+          btn.addEventListener('click', function () {
+            state.selectedAnimalId = animal.id;
+            state.isZoomed = false;
+            if (zoomTimer !== null) {
+              clearTimeout(zoomTimer);
+              zoomTimer = null;
+            }
+            render();
+          });
+
+          var thumb = document.createElement('div');
+          thumb.className = 'tile-thumb';
+          var thumbUrl = !state.brokenPhotos[animal.id] ? animalPhotos[animal.id] : null;
+          if (thumbUrl) {
+            var img = document.createElement('img');
+            img.src = thumbUrl;
+            img.alt = label;
+            img.referrerPolicy = 'no-referrer';
+            img.addEventListener('error', function () {
+              state.brokenPhotos[animal.id] = true;
+              render();
+            });
+            thumb.appendChild(img);
+          } else {
+            var fb = document.createElement('span');
+            fb.className = 'tile-fallback';
+            fb.textContent = label;
+            thumb.appendChild(fb);
+          }
+
+          var span = document.createElement('span');
+          span.className = 'tile-label';
+          span.textContent = label;
+
+          btn.appendChild(thumb);
+          btn.appendChild(span);
+          return btn;
+        }
+
+        function renderLanguages() {
+          langNav.innerHTML = '';
+          LANGUAGES.forEach(function (lang) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'lang-btn' + (lang.code === state.selectedLang ? ' active' : '');
+            btn.setAttribute('aria-pressed', String(lang.code === state.selectedLang));
+            btn.title = lang.label;
+            btn.innerHTML = getFlagSvg(lang.code) + '<span>' + lang.label + '</span>';
+            btn.addEventListener('click', function () {
+              state.selectedLang = lang.code;
+              render();
+            });
+            langNav.appendChild(btn);
+          });
+        }
+
+        function renderSurroundingTiles(dir) {
+          var surrounding = state.selectedAnimalId
+            ? ANIMALS.filter(function (a) { return a.id !== state.selectedAnimalId; })
+            : ANIMALS;
+
+          var top = surrounding.slice(0, 8);
+          var left = surrounding.slice(8, 12);
+          var right = surrounding.slice(12, 16);
+          var bottom = surrounding.slice(16);
+
+          topRow.innerHTML = '';
+          leftGrid.innerHTML = '';
+          rightGrid.innerHTML = '';
+          bottomRow.innerHTML = '';
+
+          top.forEach(function (a) { topRow.appendChild(createSmallAnimalTile(a, dir)); });
+          left.forEach(function (a) { leftGrid.appendChild(createSmallAnimalTile(a, dir)); });
+          right.forEach(function (a) { rightGrid.appendChild(createSmallAnimalTile(a, dir)); });
+          bottom.forEach(function (a) { bottomRow.appendChild(createSmallAnimalTile(a, dir)); });
+        }
+
+        var lastRenderedMediaKey = null;
+
+        function renderCenterStage(activeLang, displayedLabel, bubbleText) {
+          mainMediaBtn.setAttribute('aria-label', displayedLabel + ' - ascolta il verso');
+          mainMediaBtn.className = 'media-card' + (state.isZoomed ? ' zoomed' : '');
+
+          soundBubbleHost.innerHTML = '';
+          if (state.isZoomed) {
+            var bubble = document.createElement('div');
+            bubble.className = 'sound-bubble';
+            bubble.dir = activeLang.dir;
+            bubble.textContent = bubbleText;
+            soundBubbleHost.appendChild(bubble);
+          }
+
+          var animalId = state.selectedAnimalId;
+          var mainPhotoUrl = animalId
+            ? (!state.brokenPhotos[animalId] ? animalPhotos[animalId] : null)
+            : coverPhotoUrl;
+          var activeVideoUrl =
+            animalId && !state.brokenVideos[animalId] ? animalVideoUrls[animalId] : null;
+
+          var mediaKey = (animalId || 'cover') + '|' + (activeVideoUrl || '') + '|' + (mainPhotoUrl || '');
+          if (mediaKey !== lastRenderedMediaKey) {
+            lastRenderedMediaKey = mediaKey;
+            mediaFrame.innerHTML = '';
+
+            if (activeVideoUrl) {
+              var video = document.createElement('video');
+              video.src = activeVideoUrl;
+              if (mainPhotoUrl) video.poster = mainPhotoUrl;
+              video.muted = true;
+              video.autoplay = true;
+              video.loop = true;
+              video.playsInline = true;
+              video.preload = 'auto';
+              video.addEventListener('error', function () {
+                if (animalId) {
+                  state.brokenVideos[animalId] = true;
+                  render();
+                }
+              });
+              mediaFrame.appendChild(video);
+              var playPromise = video.play();
+              if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(function () {});
+              }
+            } else if (mainPhotoUrl) {
+              var img = document.createElement('img');
+              img.src = mainPhotoUrl;
+              img.alt = displayedLabel;
+              img.referrerPolicy = 'no-referrer';
+              img.addEventListener('error', function () {
+                if (animalId) {
+                  state.brokenPhotos[animalId] = true;
+                  render();
+                }
+              });
+              mediaFrame.appendChild(img);
+            } else {
+              var fallback = document.createElement('div');
+              fallback.className = 'media-fallback';
+              fallback.dir = activeLang.dir;
+              fallback.textContent = displayedLabel;
+              mediaFrame.appendChild(fallback);
+            }
+          }
+
+          renderSpeakButtonState(activeLang, displayedLabel);
+        }
+
+        function renderSpeakButtonState(activeLang, displayedLabel) {
+          nameSpeakBtn.dir = activeLang.dir;
+          nameSpeakBtn.setAttribute('aria-label', displayedLabel + ' (' + activeLang.label + ')');
+          nameSpeakBtn.className = 'name-btn' + (state.isSpeaking ? ' speaking' : '');
+          nameBtnText.textContent = displayedLabel;
+
+          speakRippleHost.innerHTML = '';
+          if (state.isSpeaking) {
+            var ripple = document.createElement('span');
+            ripple.className = 'speak-ripple';
+            ripple.setAttribute('aria-hidden', 'true');
+            speakRippleHost.appendChild(ripple);
+          }
+        }
+
+        function render() {
+          var activeLang = getActiveLanguage();
+          var activeAnimal = getActiveAnimal();
+          var displayedLabel = activeAnimal
+            ? activeAnimal.names[state.selectedLang]
+            : COVER_LABELS[state.selectedLang];
+          var bubbleText = activeAnimal
+            ? activeAnimal.onomatopoeia[state.selectedLang]
+            : COVER_LABELS[state.selectedLang];
+
+          renderLanguages();
+          renderSurroundingTiles(activeLang.dir);
+          renderCenterStage(activeLang, displayedLabel, bubbleText);
+        }
+
+        function handleSpeakName() {
+          var activeLang = getActiveLanguage();
+          var activeAnimal = getActiveAnimal();
+          var displayedLabel = activeAnimal
+            ? activeAnimal.names[state.selectedLang]
+            : COVER_LABELS[state.selectedLang];
+
+          speakAnimalName(
+            displayedLabel,
+            activeLang.speechLang,
+            function () {
+              state.isSpeaking = true;
+              renderSpeakButtonState(activeLang, displayedLabel);
+            },
+            function () {
+              state.isSpeaking = false;
+              renderSpeakButtonState(activeLang, displayedLabel);
+            }
+          );
+        }
+
+        coverTitleBtn.addEventListener('click', function () {
+          state.selectedAnimalId = null;
+          state.isZoomed = false;
+          render();
+        });
+
+        nameSpeakBtn.addEventListener('click', handleSpeakName);
+
+        mainMediaBtn.addEventListener('click', function () {
+          if (!state.selectedAnimalId) {
+            handleSpeakName();
+          } else {
+            var animalId = state.selectedAnimalId;
+            var cachedUrl = animalAudioUrls[animalId];
+            if (cachedUrl) {
+              playRealAnimalAudio(cachedUrl, animalId);
+            } else {
+              searchWikimediaAnimalAudio(animalId).then(function (foundUrl) {
+                playRealAnimalAudio(foundUrl, animalId);
+              });
+            }
+          }
+
+          state.isZoomed = true;
+          render();
+          if (zoomTimer !== null) clearTimeout(zoomTimer);
+          zoomTimer = setTimeout(function () {
+            state.isZoomed = false;
+            render();
+          }, 950);
+        });
+
+        function downloadStandaloneGame() {
+          var clone = document.documentElement.cloneNode(true);
+
+          var injectedScripts = clone.querySelectorAll('script[src], script[type="module"]');
+          injectedScripts.forEach(function (el) {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          });
+
+          ['langNav', 'topRow', 'leftGrid', 'rightGrid', 'bottomRow', 'soundBubbleHost', 'mediaFrame', 'speakRippleHost', 'nameBtnText'].forEach(function (id) {
+            var node = clone.querySelector('#' + id);
+            if (node) node.innerHTML = '';
+          });
+
+          var bgClone = clone.querySelector('#meadowBgImg');
+          if (bgClone) bgClone.removeAttribute('src');
+
+          var mainBtnClone = clone.querySelector('#mainMediaBtn');
+          if (mainBtnClone) mainBtnClone.className = 'media-card';
+
+          var nameBtnClone = clone.querySelector('#nameSpeakBtn');
+          if (nameBtnClone) {
+            nameBtnClone.className = 'name-btn';
+            nameBtnClone.removeAttribute('dir');
+          }
+
+          var dlLabelClone = clone.querySelector('#downloadPcLabel');
+          if (dlLabelClone) dlLabelClone.textContent = 'Scarica sul PC';
+
+          var htmlContent = '<!doctype html>\n' + clone.outerHTML;
+          var blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+          var blobUrl = URL.createObjectURL(blob);
+
+          var link = document.createElement('a');
+          link.href = blobUrl;
+          link.download = 'gioco.html';
+          link.style.display = 'none';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+
+          setTimeout(function () {
+            URL.revokeObjectURL(blobUrl);
+          }, 1500);
+
+          if (downloadPcLabel) {
+            downloadPcLabel.textContent = 'Scaricato!';
+            setTimeout(function () {
+              downloadPcLabel.textContent = 'Scarica sul PC';
+            }, 1600);
+          }
+        }
+
+        if (downloadPcBtn) {
+          downloadPcBtn.addEventListener('click', downloadStandaloneGame);
+        }
+
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.getVoices();
+          window.speechSynthesis.addEventListener('voiceschanged', function () {
+            window.speechSynthesis.getVoices();
+          });
+        }
+
+        render();
+        refreshPhotosFromWikipedia();
+      })();
+    </script>
+  
+
+</body></html>

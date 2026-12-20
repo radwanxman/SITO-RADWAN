@@ -1,0 +1,2926 @@
+<!doctype html>
+<html lang="it"><head>
+    
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tappeto Volante — Scimmia e Banane d’Oro</title>
+    <meta name="description" content="Vola su un tappeto magico con la scimmia, raccogli banane d'oro, avanza di livello tra Giorno, Tramonto e Notte e sfida il Gorilla Boss!">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&amp;family=Fredoka:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+    <style>
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #082f49;
+        color: #f8fafc;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      body.rtl {
+        font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif;
+      }
+
+      .font-display {
+        font-family: 'Fredoka', 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif;
+      }
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      #app {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      #gameCanvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+      }
+
+      /* Top HUD */
+      .hud-header {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 16px;
+        pointer-events: none;
+      }
+
+      .hud-pill {
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: rgba(2, 6, 23, 0.72);
+        border-radius: 12px;
+        padding: 8px 14px;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+      }
+
+      .brand-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #fcd34d;
+        white-space: nowrap;
+      }
+
+      .hud-metrics {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #f1f5f9;
+      }
+
+      .hud-sep {
+        color: #64748b;
+      }
+
+      .val-level { color: #6ee7b7; font-size: 16px; }
+      .val-score { color: #fcd34d; font-size: 16px; }
+      .val-bananas { color: #fde047; font-size: 16px; }
+      .val-speed { color: #67e8f9; font-size: 16px; }
+      .val-record { color: #ffffff; font-size: 16px; }
+      .sub-muted { color: #94a3b8; font-size: 12px; font-weight: 500; }
+
+      .lives-group {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding-inline-end: 10px;
+        border-inline-end: 1px solid rgba(255, 255, 255, 0.16);
+      }
+
+      .heart-icon {
+        width: 20px;
+        height: 20px;
+        transition: transform 0.15s ease, opacity 0.15s ease;
+      }
+
+      .heart-full {
+        fill: #f43f5e;
+        color: #fb7185;
+        transform: scale(1);
+      }
+
+      .heart-empty {
+        fill: rgba(51, 65, 85, 0.65);
+        color: #475569;
+        transform: scale(0.9);
+      }
+
+      .lives-count {
+        margin-inline-start: 4px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #e2e8f0;
+      }
+
+      .hud-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #cbd5e1;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+
+      .hud-btn:hover {
+        background: rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+      }
+
+      .hud-btn.active-amber {
+        background: rgba(251, 191, 36, 0.2);
+        color: #fde68a;
+      }
+
+      .hud-btn.active-cyan {
+        background: rgba(34, 211, 238, 0.2);
+        color: #a5f3fc;
+      }
+
+      .hud-btn svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+      }
+
+      /* Mobile Strip */
+      .mobile-strip {
+        position: absolute;
+        top: 66px;
+        left: 0;
+        right: 0;
+        z-index: 15;
+        display: none;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      .mobile-strip-inner {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: rgba(2, 6, 23, 0.68);
+        padding: 4px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        backdrop-filter: blur(6px);
+      }
+
+      /* Boss Bar */
+      .boss-bar-wrap {
+        position: absolute;
+        top: 68px;
+        left: 0;
+        right: 0;
+        z-index: 20;
+        display: flex;
+        justify-content: center;
+        padding: 0 16px;
+        pointer-events: none;
+      }
+
+      .boss-bar-card {
+        width: 100%;
+        max-width: 440px;
+        background: rgba(2, 6, 23, 0.86);
+        border: 1px solid rgba(249, 115, 22, 0.55);
+        border-radius: 12px;
+        padding: 10px 16px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(10px);
+      }
+
+      .boss-bar-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-weight: 700;
+        font-size: 14px;
+      }
+
+      .boss-title {
+        color: #fdba74;
+        letter-spacing: 0.03em;
+      }
+
+      .boss-timer {
+        color: #fcd34d;
+        font-size: 17px;
+      }
+
+      .boss-track {
+        margin-top: 6px;
+        height: 8px;
+        width: 100%;
+        border-radius: 999px;
+        background: #1e293b;
+        overflow: hidden;
+      }
+
+      .boss-fill {
+        height: 100%;
+        width: 100%;
+        background: linear-gradient(90deg, #ef4444, #fb923c, #fcd34d);
+        transition: width 0.12s linear;
+      }
+
+      .boss-hint {
+        margin: 6px 0 0;
+        font-size: 11px;
+        font-weight: 500;
+        color: #e2e8f0;
+        text-align: center;
+      }
+
+      /* Touch Controls */
+      .touch-controls {
+        position: absolute;
+        right: 20px;
+        bottom: 20px;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .touch-btn {
+        width: 48px;
+        height: 48px;
+        border: 0;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(2, 6, 23, 0.72);
+        color: #fcd34d;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(8px);
+        cursor: pointer;
+        transition: transform 0.1s ease, background 0.1s ease;
+      }
+
+      .touch-btn:active {
+        transform: scale(0.94);
+        background: #fbbf24;
+        color: #020617;
+      }
+
+      .touch-btn svg {
+        width: 24px;
+        height: 24px;
+      }
+
+      /* Overlays */
+      .overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(2, 6, 23, 0.28);
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 460px;
+        background: rgba(2, 6, 23, 0.86);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 18px;
+        padding: 28px;
+        color: #ffffff;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(12px);
+      }
+
+      .modal-card.compact {
+        max-width: 390px;
+        text-align: center;
+      }
+
+      .modal-card.gameover {
+        max-width: 450px;
+        text-align: center;
+      }
+
+      /* Language Selector */
+      .lang-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-bottom: 16px;
+        margin-bottom: 18px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .lang-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #cbd5e1;
+      }
+
+      .lang-label svg {
+        width: 16px;
+        height: 16px;
+        color: #fcd34d;
+      }
+
+      .lang-group {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        background: rgba(255, 255, 255, 0.06);
+        padding: 4px;
+        border-radius: 8px;
+      }
+
+      .lang-btn {
+        border: 0;
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        color: #cbd5e1;
+        background: transparent;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+
+      .lang-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+      }
+
+      .lang-btn.active {
+        background: #fbbf24;
+        color: #020617;
+      }
+
+      .title-center {
+        text-align: center;
+      }
+
+      .kicker {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: #fcd34d;
+      }
+
+      .main-title {
+        margin: 4px 0 0;
+        font-size: clamp(32px, 5vw, 44px);
+        font-weight: 700;
+        line-height: 1.1;
+        color: #ffffff;
+      }
+
+      .subtitle {
+        margin: 10px 0 0;
+        font-size: 15px;
+        line-height: 1.5;
+        color: #e2e8f0;
+      }
+
+      .info-grid {
+        margin-top: 20px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        font-size: 13.5px;
+      }
+
+      .info-box-good {
+        background: rgba(6, 78, 59, 0.45);
+        border: 1px solid rgba(52, 211, 153, 0.28);
+        border-radius: 12px;
+        padding: 14px;
+      }
+
+      .info-box-bad {
+        background: rgba(136, 19, 55, 0.42);
+        border: 1px solid rgba(251, 113, 133, 0.28);
+        border-radius: 12px;
+        padding: 14px;
+      }
+
+      .info-box h2 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .info-box-good h2 { color: #fcd34d; }
+      .info-box-bad h2 { color: #fda4af; }
+
+      .info-box ul {
+        margin: 8px 0 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        color: #e2e8f0;
+        line-height: 1.35;
+      }
+
+      .controls-bar {
+        margin-top: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 13.5px;
+        color: #e2e8f0;
+      }
+
+      .kbd-group {
+        display: inline-flex;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      kbd {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        background: #1e293b;
+        border: 1px solid #475569;
+        color: #fcd34d;
+        font-weight: 700;
+        font-family: inherit;
+      }
+
+      .cta-wrap {
+        margin-top: 22px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-width: 220px;
+        padding: 14px 28px;
+        border: 0;
+        border-radius: 12px;
+        background: #fbbf24;
+        color: #020617;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 10px 24px rgba(245, 158, 11, 0.3);
+        transition: background 0.15s ease, transform 0.1s ease;
+        white-space: nowrap;
+      }
+
+      .btn-primary:hover {
+        background: #fcd34d;
+      }
+
+      .btn-primary:active {
+        transform: scale(0.98);
+      }
+
+      .btn-secondary {
+        width: 100%;
+        padding: 11px 20px;
+        border: 0;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s ease;
+      }
+
+      .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      .btn-download {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-width: 220px;
+        padding: 10px 20px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #e2e8f0;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        white-space: nowrap;
+      }
+
+      .btn-download:hover {
+        background: rgba(255, 255, 255, 0.16);
+        border-color: rgba(252, 211, 77, 0.5);
+        color: #ffffff;
+      }
+
+      .btn-download svg {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        color: #fcd34d;
+      }
+
+      .record-hint {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 600;
+        color: #cbd5e1;
+      }
+
+      .stats-grid {
+        margin-top: 20px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 12px;
+        padding: 14px;
+      }
+
+      .stat-label {
+        font-size: 12px;
+        color: #94a3b8;
+      }
+
+      .stat-val {
+        margin-top: 4px;
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      @media (max-width: 900px) {
+        .hide-md { display: none !important; }
+      }
+
+      @media (max-width: 640px) {
+        .hide-sm { display: none !important; }
+        .mobile-strip { display: flex; }
+        .boss-bar-wrap { top: 96px; }
+        .info-grid { grid-template-columns: 1fr; }
+        .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        .modal-card { padding: 20px; }
+      }
+    </style>
+  <script>try{localStorage.getItem('t')}catch(e){var m={};Object.defineProperty(window,'localStorage',{value:{getItem:function(k){return m[k]||null},setItem:function(k,v){m[k]=String(v)}}})}</script><style>#btnDownload{display:none!important}</style></head>
+  <body>
+    <div id="app">
+      <canvas id="gameCanvas" aria-label="Area di gioco Tappeto Volante"></canvas>
+
+      <!-- Top HUD -->
+      <header id="hudHeader" class="hud-header hidden" dir="ltr">
+        <div class="hud-pill">
+          <span id="brandTitle" class="brand-title font-display">Tappeto Volante</span>
+          <div class="hud-metrics tabular-nums">
+            <span class="hud-sep" aria-hidden="true">·</span>
+            <span>
+              <span id="lblLevel">Livello</span>
+              <strong id="hudLevel" class="font-display val-level">1</strong>
+              <span id="hudTheme" class="sub-muted hide-md">(Giorno)</span>
+            </span>
+            <span class="hud-sep hide-sm" aria-hidden="true">·</span>
+            <span class="hide-sm">
+              <span id="lblPoints">Punti</span>
+              <strong id="hudScore" class="font-display val-score">0</strong>
+            </span>
+            <span class="hud-sep hide-sm" aria-hidden="true">·</span>
+            <span class="hide-sm">
+              <span id="lblBananas">Banane</span>
+              <strong id="hudBananas" class="font-display val-bananas">0</strong><span id="hudNextLevel" dir="ltr" class="sub-muted">/50</span>
+            </span>
+            <span class="hud-sep hide-md" aria-hidden="true">·</span>
+            <span class="hide-md">
+              <span id="lblSpeed">Velocità</span>
+              <strong id="hudSpeed" dir="ltr" class="font-display val-speed">1.00x</strong>
+            </span>
+            <span class="hud-sep hide-md" aria-hidden="true">·</span>
+            <span class="hide-md">
+              <span id="lblRecord">Record</span>
+              <strong id="hudRecord" class="font-display val-record">0</strong>
+            </span>
+          </div>
+        </div>
+
+        <div class="hud-pill">
+          <div id="livesBox" class="lives-group" aria-label="Vite rimanenti: 3 su 3">
+            <svg class="heart-icon heart-full" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+            <svg class="heart-icon heart-full" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+            <svg class="heart-icon heart-full" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+            <span id="livesText" dir="ltr" class="lives-count tabular-nums">3/3</span>
+          </div>
+
+          <button id="btnMusic" type="button" class="hud-btn active-amber" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+            <span id="lblMusic" class="hide-md">Musica ON</span>
+          </button>
+
+          <button id="btnSfx" type="button" class="hud-btn active-cyan" aria-pressed="true">
+            <svg id="iconSfxOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+            <svg id="iconSfxOff" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line></svg>
+            <span id="lblSfx" class="hide-md">Suoni ON</span>
+          </button>
+
+          <button id="btnPause" type="button" class="hud-btn hidden">
+            <svg id="iconPause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="4" width="4" height="16" rx="1"></rect><rect x="6" y="4" width="4" height="16" rx="1"></rect></svg>
+            <svg id="iconPlay" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+            <span id="lblPause" class="hide-sm">Pausa</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Mobile Compact Strip -->
+      <div id="mobileStrip" class="mobile-strip hidden" dir="ltr">
+        <div class="mobile-strip-inner tabular-nums">
+          <span><span id="mobLblLevel">Liv.</span> <strong id="mobLevel" class="val-level">1</strong></span>
+          <span class="hud-sep" aria-hidden="true">·</span>
+          <span><span id="mobLblPoints">Punti</span> <strong id="mobScore" class="val-score">0</strong></span>
+          <span class="hud-sep" aria-hidden="true">·</span>
+          <span><span id="mobLblBananas">Banane</span> <strong id="mobBananas" dir="ltr" class="val-bananas">0/50</strong></span>
+          <span class="hud-sep" aria-hidden="true">·</span>
+          <span id="mobSpeed" dir="ltr">1.00x</span>
+        </div>
+      </div>
+
+      <!-- Gorilla Boss 30s Bar -->
+      <div id="bossBarWrap" class="boss-bar-wrap hidden" dir="ltr">
+        <div class="boss-bar-card">
+          <div class="boss-bar-top">
+            <span id="bossTitle" class="boss-title font-display">GORILLA BOSS</span>
+            <span id="bossTimer" dir="ltr" class="boss-timer font-display tabular-nums">30s</span>
+          </div>
+          <div class="boss-track">
+            <div id="bossFill" class="boss-fill"></div>
+          </div>
+          <p id="bossHint" class="boss-hint">Schiva tutte le palle di fuoco senza farti colpire!</p>
+        </div>
+      </div>
+
+      <!-- Touch Up / Down Buttons -->
+      <div id="touchControls" class="touch-controls hidden">
+        <button id="btnTouchUp" type="button" class="touch-btn" aria-label="Vola su">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg>
+        </button>
+        <button id="btnTouchDown" type="button" class="touch-btn" aria-label="Vola giù">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg>
+        </button>
+      </div>
+
+      <!-- TITLE MENU -->
+      <div id="titleOverlay" class="overlay" dir="ltr">
+        <div class="modal-card">
+          <div class="lang-bar">
+            <div class="lang-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
+              <span id="lblLang">Lingua</span>
+            </div>
+            <div id="langGroup" class="lang-group" role="group" aria-label="Lingua">
+              <button type="button" class="lang-btn active" data-lang="it" aria-pressed="true">Italiano</button>
+              <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">Français</button>
+              <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">English</button>
+              <button type="button" class="lang-btn" data-lang="ar" aria-pressed="false">العربية</button>
+            </div>
+          </div>
+
+          <div class="title-center">
+            <h1 id="titleHeading" class="main-title font-display">Tappeto Volante</h1>
+          </div>
+
+          <div class="controls-bar">
+            <div dir="ltr" class="kbd-group">
+              <kbd>↑</kbd><kbd>↓</kbd>
+            </div>
+            <span id="controlsHint">Usa le frecce Su e Giù (o W / S) per muoverti</span>
+          </div>
+
+          <div class="cta-wrap">
+            <button id="btnStart" type="button" class="btn-primary font-display">Inizia a Volare</button>
+            <button id="btnDownload" type="button" class="btn-download">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              <span id="lblDownload">Download</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAUSE OVERLAY -->
+      <div id="pauseOverlay" class="overlay hidden" dir="ltr">
+        <div class="modal-card compact">
+          <h2 id="pauseTitle" class="font-display" style="margin:0;font-size:30px;color:#fcd34d;">Gioco in Pausa</h2>
+          <p id="pauseSummary" class="subtitle tabular-nums" style="font-size:14px;">Livello 1 · Punti: 0 · Velocità: 1.00x</p>
+          <div style="margin-top:22px;display:flex;flex-direction:column;gap:10px;">
+            <button id="btnResume" type="button" class="btn-primary font-display" style="width:100%;font-size:16px;padding:12px;">Riprendi Volo</button>
+            <button id="btnRestartPause" type="button" class="btn-secondary">Ricomincia da Capo</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAME OVER OVERLAY -->
+      <div id="gameOverOverlay" class="overlay hidden" dir="ltr">
+        <div class="modal-card gameover">
+          <p id="newRecordBadge" class="kicker font-display hidden">Nuovo Record Personale!</p>
+          <h2 id="gameOverTitle" class="font-display" style="margin:4px 0 0;font-size:34px;">Volo Terminato!</h2>
+          <p id="gameOverSubtitle" class="subtitle" style="font-size:14px;">La scimmia ha fatto un atterraggio turbolento.</p>
+
+          <div class="stats-grid tabular-nums">
+            <div>
+              <div id="statLblLevel" class="stat-label">Livello</div>
+              <div id="statValLevel" class="stat-val font-display val-level">1</div>
+            </div>
+            <div>
+              <div id="statLblScore" class="stat-label">Punteggio</div>
+              <div id="statValScore" class="stat-val font-display val-score">0</div>
+            </div>
+            <div>
+              <div id="statLblBananas" class="stat-label">Banane</div>
+              <div id="statValBananas" class="stat-val font-display val-bananas">0</div>
+            </div>
+            <div>
+              <div id="statLblSpeed" class="stat-label">Velocità</div>
+              <div id="statValSpeed" dir="ltr" class="stat-val font-display val-speed">1.00x</div>
+            </div>
+          </div>
+
+          <p class="record-hint tabular-nums" style="margin-top:14px;">
+            <span id="lblAllTimeRecord">Record Assoluto:</span> <strong id="finalHighScoreVal" style="color:#ffffff">0</strong>
+          </p>
+
+          <div class="cta-wrap">
+            <button id="btnPlayAgain" type="button" class="btn-primary font-display">
+              <svg style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+              <span id="lblPlayAgain">Gioca Ancora</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        'use strict';
+
+        const HIGH_SCORE_KEY = 'tappeto_volante_high_score_v1';
+        const LANG_KEY = 'tappeto_volante_lang_v1';
+        const BANANAS_PER_LEVEL = 50;
+        const BASE_SCROLL_SPEED = 310;
+        const SPEED_STEP_PER_LEVEL = 0.05;
+        const MAX_SPEED_MULTIPLIER = 1.5;
+
+        /* ==================== TRANSLATIONS ==================== */
+        const TRANSLATIONS = {
+          it: {
+            dir: 'ltr',
+            pageTitle: 'Tappeto Volante — Scimmia e Banane d’Oro',
+            canvasAria: 'Area di gioco Tappeto Volante',
+            brandTitle: 'Tappeto Volante',
+            levelLabel: 'Livello',
+            levelShort: 'Liv.',
+            pointsLabel: 'Punti',
+            bananasLabel: 'Banane',
+            speedLabel: 'Velocità',
+            recordLabel: 'Record',
+            livesAria: (l, m) => `Vite rimanenti: ${l} su ${m}`,
+            musicOn: 'Musica ON',
+            musicOff: 'Musica OFF',
+            sfxOn: 'Suoni ON',
+            sfxOff: 'Suoni OFF',
+            pause: 'Pausa',
+            resume: 'Riprendi',
+            flyUpAria: 'Vola su',
+            flyDownAria: 'Vola giù',
+            languageLabel: 'Lingua',
+            titleKicker: 'Avventura Arcade tra le Nuvole',
+            titleSubtitle:
+              'Raccogli 50 banane d’oro per passare di livello tra Giorno, Tramonto e Notte. Ogni 3 livelli affronta il grande Gorilla Boss per 30 secondi!',
+            collectHeading: 'Cosa Raccogliere',
+            collectItems: [
+              'Banane d’oro (+10 punti e combo)',
+              'Super grappoli rari (+50 pts, +3 banane)',
+              'Cuori magici (+1 vita extra)',
+            ],
+            dodgeHeading: 'Sfide e Pericoli',
+            dodgeItems: [
+              'Nuvole scure, uccelli e barili fitti',
+              'Tornado, totem, meteore e razzi',
+              'Gorilla Boss ogni 3 livelli (30s di fuoco!)',
+            ],
+            controlsHint: 'Usa le frecce Su e Giù (o W / S) per muoverti',
+            startButton: 'Inizia a Volare',
+            downloadButton: 'Download',
+            currentHighScore: 'Miglior punteggio attuale:',
+            pauseTitle: 'Gioco in Pausa',
+            resumeFlight: 'Riprendi Volo',
+            restartGame: 'Ricomincia da Capo',
+            newRecordBadge: 'Nuovo Record Personale!',
+            gameOverTitle: 'Volo Terminato!',
+            gameOverSubtitle: 'La scimmia ha fatto un atterraggio turbolento.',
+            statLevel: 'Livello',
+            statScore: 'Punteggio',
+            statBananas: 'Banane',
+            statSpeed: 'Velocità',
+            allTimeRecord: 'Record Assoluto:',
+            playAgain: 'Gioca Ancora',
+            skyThemes: { Giorno: 'Giorno', Tramonto: 'Tramonto', Notte: 'Notte' },
+            levelBannerTitle: (lvl, theme) => `LIVELLO ${lvl}! · ${TRANSLATIONS.it.skyThemes[theme].toUpperCase()}`,
+            levelUnlockHint: (lvl, theme) => {
+              if (lvl % 3 === 0) return 'ATTENZIONE! Arriva il Gorilla Boss: resisti 30s!';
+              if (lvl === 2) return 'Tramonto! Nuovi ostacoli: Tornado e Totem';
+              if (lvl === 4) return 'Nuovo Giorno! Nuovi ostacoli: Razzi Volanti';
+              return `${TRANSLATIONS.it.skyThemes[theme]}! Più ostacoli in cielo!`;
+            },
+            superBunchText: '+50 SUPER!',
+            extraLifeText: '+1 VITA!',
+            ouchText: 'AHI!',
+            bossTitle: 'GORILLA BOSS',
+            bossHint: 'Schiva tutte le palle di fuoco senza farti colpire!',
+            bossHitResetText: 'COLPITO! 30s AZZERATI!',
+            bossVictoryText: 'SFIDA SUPERATA! +250',
+          },
+          fr: {
+            dir: 'ltr',
+            pageTitle: 'Tapis Volant — Singe et Bananes Dorées',
+            canvasAria: 'Zone de jeu Tapis Volant',
+            brandTitle: 'Tapis Volant',
+            levelLabel: 'Niveau',
+            levelShort: 'Niv.',
+            pointsLabel: 'Points',
+            bananasLabel: 'Bananes',
+            speedLabel: 'Vitesse',
+            recordLabel: 'Record',
+            livesAria: (l, m) => `Vies restantes : ${l} sur ${m}`,
+            musicOn: 'Musique ON',
+            musicOff: 'Musique OFF',
+            sfxOn: 'Sons ON',
+            sfxOff: 'Sons OFF',
+            pause: 'Pause',
+            resume: 'Reprendre',
+            flyUpAria: 'Voler vers le haut',
+            flyDownAria: 'Voler vers le bas',
+            languageLabel: 'Langue',
+            titleKicker: 'Aventure Arcade dans les Nuages',
+            titleSubtitle:
+              'Récupère 50 bananes dorées pour passer au niveau suivant entre Jour, Crépuscule et Nuit. Tous les 3 niveaux, affronte le Gorille Boss pendant 30 s !',
+            collectHeading: 'À Collecter',
+            collectItems: [
+              'Bananes dorées (+10 pts et combo)',
+              'Super régimes rares (+50 pts, +3 bananes)',
+              'Cœurs magiques (+1 vie bonus)',
+            ],
+            dodgeHeading: 'Défis et Dangers',
+            dodgeItems: [
+              'Nuages orageux, oiseaux et tonneaux',
+              'Tornades, totems, météores et fusées',
+              'Gorille Boss tous les 3 niveaux (30 s !)',
+            ],
+            controlsHint: 'Utilise les flèches Haut et Bas (ou W / S) pour bouger',
+            startButton: 'Commencer à Voler',
+            downloadButton: 'Download',
+            currentHighScore: 'Meilleur score actuel :',
+            pauseTitle: 'Jeu en Pause',
+            resumeFlight: 'Reprendre le Vol',
+            restartGame: 'Recommencer',
+            newRecordBadge: 'Nouveau Record Personnel !',
+            gameOverTitle: 'Vol Terminé !',
+            gameOverSubtitle: 'Le singe a fait un atterrissage mouvementé.',
+            statLevel: 'Niveau',
+            statScore: 'Score',
+            statBananas: 'Bananes',
+            statSpeed: 'Vitesse',
+            allTimeRecord: 'Record Absolu :',
+            playAgain: 'Rejouer',
+            skyThemes: { Giorno: 'Jour', Tramonto: 'Crépuscule', Notte: 'Nuit' },
+            levelBannerTitle: (lvl, theme) => `NIVEAU ${lvl} ! · ${TRANSLATIONS.fr.skyThemes[theme].toUpperCase()}`,
+            levelUnlockHint: (lvl, theme) => {
+              if (lvl % 3 === 0) return 'ALERTE ! Le Gorille Boss arrive pour 30 secondes !';
+              if (lvl === 2) return 'Crépuscule ! Nouveaux obstacles : Tornades et Totems';
+              if (lvl === 4) return 'Nouveau Jour ! Nouveaux obstacles : Fusées volantes';
+              return `${TRANSLATIONS.fr.skyThemes[theme]} ! Défi plus intense dans les nuages !`;
+            },
+            superBunchText: '+50 SUPER !',
+            extraLifeText: '+1 VIE !',
+            ouchText: 'AÏE !',
+            bossTitle: 'GORILLE BOSS',
+            bossHint: 'Esquive toutes les boules de feu sans te faire toucher !',
+            bossHitResetText: 'TOUCHÉ ! COMPTEUR À ZERO !',
+            bossVictoryText: 'DÉFI RÉUSSI ! +250',
+          },
+          en: {
+            dir: 'ltr',
+            pageTitle: 'Flying Carpet — Monkey & Golden Bananas',
+            canvasAria: 'Flying Carpet game canvas',
+            brandTitle: 'Flying Carpet',
+            levelLabel: 'Level',
+            levelShort: 'Lv.',
+            pointsLabel: 'Score',
+            bananasLabel: 'Bananas',
+            speedLabel: 'Speed',
+            recordLabel: 'Best',
+            livesAria: (l, m) => `Lives remaining: ${l} of ${m}`,
+            musicOn: 'Music ON',
+            musicOff: 'Music OFF',
+            sfxOn: 'SFX ON',
+            sfxOff: 'SFX OFF',
+            pause: 'Pause',
+            resume: 'Resume',
+            flyUpAria: 'Fly up',
+            flyDownAria: 'Fly down',
+            languageLabel: 'Language',
+            titleKicker: 'Arcade Adventure in the Clouds',
+            titleSubtitle:
+              'Collect 50 golden bananas to advance through Day, Sunset, and Night. Every 3 levels, survive the Giant Gorilla Boss for 30 seconds!',
+            collectHeading: 'Collect',
+            collectItems: [
+              'Golden bananas (+10 pts & combo)',
+              'Rare super bunches (+50 pts, +3 bananas)',
+              'Magic hearts (+1 extra life)',
+            ],
+            dodgeHeading: 'Challenges & Hazards',
+            dodgeItems: [
+              'Dense storm clouds, birds & barrels',
+              'Tornadoes, totems, meteors & rockets',
+              'Gorilla Boss every 3 levels (30s survival!)',
+            ],
+            controlsHint: 'Use Up and Down arrows (or W / S) to fly',
+            startButton: 'Start Flying',
+            downloadButton: 'Download',
+            currentHighScore: 'Current high score:',
+            pauseTitle: 'Game Paused',
+            resumeFlight: 'Resume Flight',
+            restartGame: 'Restart Game',
+            newRecordBadge: 'New Personal Best!',
+            gameOverTitle: 'Flight Over!',
+            gameOverSubtitle: 'The monkey had a bumpy landing.',
+            statLevel: 'Level',
+            statScore: 'Score',
+            statBananas: 'Bananas',
+            statSpeed: 'Speed',
+            allTimeRecord: 'All-Time Best:',
+            playAgain: 'Play Again',
+            skyThemes: { Giorno: 'Day', Tramonto: 'Sunset', Notte: 'Night' },
+            levelBannerTitle: (lvl, theme) => `LEVEL ${lvl}! · ${TRANSLATIONS.en.skyThemes[theme].toUpperCase()}`,
+            levelUnlockHint: (lvl, theme) => {
+              if (lvl % 3 === 0) return 'WARNING! Giant Gorilla Boss approaching for 30s!';
+              if (lvl === 2) return 'Sunset! New obstacles: Tornadoes & Totems';
+              if (lvl === 4) return 'New Day! New obstacles: Flying Rockets';
+              return `${TRANSLATIONS.en.skyThemes[theme]}! Tougher sky challenges ahead!`;
+            },
+            superBunchText: '+50 SUPER!',
+            extraLifeText: '+1 LIFE!',
+            ouchText: 'OUCH!',
+            bossTitle: 'GORILLA BOSS',
+            bossHint: 'Dodge every fireball for 30s without getting hit!',
+            bossHitResetText: 'HIT! 30s TIMER RESET!',
+            bossVictoryText: 'CHALLENGE PASSED! +250',
+          },
+          ar: {
+            dir: 'rtl',
+            pageTitle: 'البساط السحري — القرد والموز الذهبي',
+            canvasAria: 'مساحة لعب البساط السحري',
+            brandTitle: 'البساط السحري',
+            levelLabel: 'المستوى',
+            levelShort: 'م.',
+            pointsLabel: 'النقاط',
+            bananasLabel: 'الموز',
+            speedLabel: 'السرعة',
+            recordLabel: 'القياسي',
+            livesAria: (l, m) => `الأرواح المتبقية: ${l} من ${m}`,
+            musicOn: 'الموسيقى ON',
+            musicOff: 'الموسيقى OFF',
+            sfxOn: 'الأصوات ON',
+            sfxOff: 'الأصوات OFF',
+            pause: 'إيقاف',
+            resume: 'متابعة',
+            flyUpAria: 'التحليق للأعلى',
+            flyDownAria: 'التحليق للأسفل',
+            languageLabel: 'اللغة',
+            titleKicker: 'مغامرة أركيد بين الغيوم',
+            titleSubtitle:
+              'اجمع 50 موزة ذهبية للانتقال بين النهار والغروب والليل. كل 3 مستويات، واجه زعيم الغوريلا العملاق لمدة 30 ثانية!',
+            collectHeading: 'ما يجب جمعه',
+            collectItems: [
+              'الموز الذهبي (+10 نقاط ومضاعفة)',
+              'عناقيد الموز النادرة (+50 نقطة، +3 موز)',
+              'القلوب السحرية (+1 حياة إضافية)',
+            ],
+            dodgeHeading: 'التحديات والمخاطر',
+            dodgeItems: [
+              'غيوم عاصفة وطيور وبراميل كثيفة',
+              'أعاصير وتماثيل ونيازك وصواريخ',
+              'زعيم الغوريلا كل 3 مستويات (30 ثانية!)',
+            ],
+            controlsHint: 'استخدم سهمي الأعلى والأسفل (أو W / S) للتحرك',
+            startButton: 'ابدأ الطيران',
+            downloadButton: 'Download',
+            currentHighScore: 'أعلى نتيجة حالية:',
+            pauseTitle: 'اللعبة متوقفة',
+            resumeFlight: 'متابعة الطيران',
+            restartGame: 'إعادة البدء',
+            newRecordBadge: 'رقم قياسي شخصي جديد!',
+            gameOverTitle: 'انتهت الرحلة!',
+            gameOverSubtitle: 'هبط القرد هبوطاً مضطرباً.',
+            statLevel: 'المستوى',
+            statScore: 'النقاط',
+            statBananas: 'الموز',
+            statSpeed: 'السرعة',
+            allTimeRecord: 'الرقم القياسي:',
+            playAgain: 'العب مجدداً',
+            skyThemes: { Giorno: 'نهار', Tramonto: 'غروب', Notte: 'ليل' },
+            levelBannerTitle: (lvl, theme) => `المستوى ${lvl}! · ${TRANSLATIONS.ar.skyThemes[theme]}`,
+            levelUnlockHint: (lvl, theme) => {
+              if (lvl % 3 === 0) return 'تحذير! زعيم الغوريلا العملاق قادم لمدة 30 ثانية!';
+              if (lvl === 2) return 'وقت الغروب! عقبات جديدة: الأعاصير والتماثيل';
+              if (lvl === 4) return 'نهار جديد! عقبات جديدة: الصواريخ الطائرة';
+              return `${TRANSLATIONS.ar.skyThemes[theme]}! تحديات أصعب في السماء!`;
+            },
+            superBunchText: '+50 ممتاز!',
+            extraLifeText: '+1 حياة!',
+            ouchText: 'آخ!',
+            bossTitle: 'زعيم الغوريلا',
+            bossHint: 'تفادَ كل كرات النار لمدة 30 ثانية دون أن تُصاب!',
+            bossHitResetText: 'أُصبت! أُعيد عداد 30 ثانية!',
+            bossVictoryText: 'تحدٍ ناجح! +250',
+          },
+        };
+
+        /* ==================== WEB AUDIO SOUND ENGINE ==================== */
+        class SoundEngine {
+          constructor() {
+            this.ctx = null;
+            this.sfxEnabled = true;
+            this.musicEnabled = true;
+            this.isMusicPlaying = false;
+            this.schedulerId = null;
+            this.nextNoteTime = 0;
+            this.stepIndex = 0;
+            this.speedMult = 1.0;
+            this.melody = [
+              72, 0, 76, 79, 0, 76, 79, 84,
+              81, 0, 79, 76, 74, 0, 76, 79,
+              72, 0, 76, 79, 84, 0, 83, 81,
+              79, 76, 74, 72, 74, 0, 79, 0,
+            ];
+            this.bass = [
+              48, 0, 55, 0, 48, 0, 55, 0,
+              53, 0, 60, 0, 55, 0, 59, 0,
+              48, 0, 55, 0, 57, 0, 52, 0,
+              53, 0, 55, 0, 48, 0, 55, 0,
+            ];
+          }
+
+          ensure() {
+            if (!this.ctx) {
+              const Ctx = window.AudioContext || window.webkitAudioContext;
+              if (Ctx) this.ctx = new Ctx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(() => {});
+            }
+            return this.ctx;
+          }
+
+          unlock() { this.ensure(); }
+          setSfx(v) { this.sfxEnabled = v; }
+          setMusic(v) {
+            this.musicEnabled = v;
+            if (!v) this.stopMusic();
+          }
+          setSpeed(m) { this.speedMult = Math.max(1, Math.min(2.2, m)); }
+          midi(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+
+          startMusic() {
+            if (!this.musicEnabled || this.isMusicPlaying) return;
+            const ctx = this.ensure();
+            if (!ctx) return;
+            this.isMusicPlaying = true;
+            this.stepIndex = 0;
+            this.nextNoteTime = ctx.currentTime + 0.05;
+            this.schedulerId = window.setInterval(() => this.schedule(), 30);
+          }
+
+          stopMusic() {
+            this.isMusicPlaying = false;
+            if (this.schedulerId !== null) {
+              window.clearInterval(this.schedulerId);
+              this.schedulerId = null;
+            }
+          }
+
+          schedule() {
+            if (!this.isMusicPlaying || !this.musicEnabled || !this.ctx) return;
+            const bpm = 132 + (this.speedMult - 1) * 26;
+            const stepDur = 60 / bpm / 2;
+            while (this.nextNoteTime < this.ctx.currentTime + 0.12) {
+              const i = this.stepIndex % this.melody.length;
+              if (this.melody[i] > 0) this.tone(this.midi(this.melody[i]), this.nextNoteTime, stepDur * 0.72, 'triangle', 0.055);
+              if (this.bass[i] > 0) this.tone(this.midi(this.bass[i]), this.nextNoteTime, stepDur * 0.8, 'sine', 0.065);
+              if (i % 2 === 1) this.hihat(this.nextNoteTime, 0.018);
+              this.nextNoteTime += stepDur;
+              this.stepIndex++;
+            }
+          }
+
+          tone(freq, start, dur, type, vol) {
+            if (!this.ctx) return;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.linearRampToValueAtTime(vol, start + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(start);
+            osc.stop(start + dur + 0.02);
+          }
+
+          hihat(start, vol) {
+            if (!this.ctx) return;
+            const len = Math.floor(this.ctx.sampleRate * 0.03);
+            const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.3));
+            const src = this.ctx.createBufferSource();
+            src.buffer = buf;
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.setValueAtTime(6500, start);
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(vol, start);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.03);
+            src.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+            src.start(start);
+          }
+
+          seq(notes, type, vol, step, dur) {
+            if (!this.sfxEnabled) return;
+            const ctx = this.ensure();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            notes.forEach((f, idx) => this.tone(f, now + idx * step, dur, type, vol));
+          }
+
+          playBanana(combo = 1) {
+            const boost = Math.min(combo - 1, 8) * 35;
+            this.seq([880 + boost, 1174.66 + boost], 'sine', 0.14, 0.055, 0.14);
+          }
+          playGoldenBunch() { this.seq([659.25, 830.61, 987.77, 1318.51], 'triangle', 0.16, 0.055, 0.2); }
+          playHeart() { this.seq([523.25, 659.25, 783.99, 1046.5], 'sine', 0.14, 0.06, 0.18); }
+          playLevelUp() { this.seq([523.25, 659.25, 783.99, 1046.5, 1318.51], 'triangle', 0.16, 0.065, 0.24); }
+          playBossDefeat() { this.seq([523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98], 'triangle', 0.18, 0.07, 0.3); }
+          playStart() { this.seq([523.25, 659.25, 783.99, 1046.5], 'triangle', 0.14, 0.06, 0.18); }
+
+          playWhoosh(up) {
+            if (!this.sfxEnabled) return;
+            const ctx = this.ensure();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(up ? 260 : 340, now);
+            osc.frequency.exponentialRampToValueAtTime(up ? 420 : 190, now + 0.07);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.045, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.085);
+          }
+
+          playHit() {
+            if (!this.sfxEnabled) return;
+            const ctx = this.ensure();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(65, now + 0.22);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.26);
+          }
+
+          playBossRoar() {
+            if (!this.sfxEnabled) return;
+            const ctx = this.ensure();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(145, now);
+            osc.frequency.linearRampToValueAtTime(92, now + 0.28);
+            osc.frequency.linearRampToValueAtTime(118, now + 0.45);
+            osc.frequency.exponentialRampToValueAtTime(62, now + 0.72);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.18, now + 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.78);
+          }
+
+          playFireball() {
+            if (!this.sfxEnabled) return;
+            const ctx = this.ensure();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(420, now);
+            osc.frequency.exponentialRampToValueAtTime(120, now + 0.14);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.11, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.18);
+          }
+
+          playGameOver() {
+            if (!this.sfxEnabled) return;
+            const ctx = this.ensure();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const notes = [392.0, 369.99, 349.23, 311.13];
+            const durs = [0.18, 0.18, 0.18, 0.45];
+            let off = 0;
+            notes.forEach((f, i) => {
+              this.tone(f, now + off, durs[i], 'sawtooth', 0.09);
+              off += durs[i] * 0.92;
+            });
+          }
+        }
+
+        const soundEngine = new SoundEngine();
+
+        /* ==================== RENDER HELPERS ==================== */
+        function roundRectPath(ctx, x, y, w, h, r) {
+          if (ctx.roundRect) {
+            ctx.roundRect(x, y, w, h, r);
+          } else {
+            ctx.rect(x, y, w, h);
+          }
+        }
+
+        function lerpColor(a, b, t) {
+          const c = Math.max(0, Math.min(1, t));
+          return `rgb(${Math.round(a[0] + (b[0] - a[0]) * c)}, ${Math.round(a[1] + (b[1] - a[1]) * c)}, ${Math.round(a[2] + (b[2] - a[2]) * c)})`;
+        }
+
+        function drawParallaxHorizon(ctx, width, height, offset, color, alpha, baseH, freq) {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(0, height);
+          for (let x = 0; x <= width + 28; x += 28) {
+            const wx = x + offset;
+            const h = baseH + Math.sin(wx * freq) * 24 + Math.cos(wx * freq * 2.3) * 12;
+            ctx.lineTo(x, height - h);
+          }
+          ctx.lineTo(width, height);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        function drawSkyBackground(ctx, width, height, time, speedMult, skyBlend, bgClouds, windStreaks, scrollX) {
+          const wrapped = ((skyBlend % 3) + 3) % 3;
+          const palettes = [
+            { top: [14, 116, 214], mid: [56, 189, 248], bot: [254, 240, 138], hillFar: [13, 148, 136], hillNear: [15, 118, 110] },
+            { top: [88, 28, 135], mid: [236, 72, 153], bot: [251, 146, 60], hillFar: [124, 45, 18], hillNear: [88, 28, 135] },
+            { top: [9, 13, 40], mid: [30, 27, 75], bot: [76, 29, 149], hillFar: [17, 24, 59], hillNear: [15, 23, 42] },
+          ];
+          const idxA = Math.floor(wrapped) % 3;
+          const idxB = (idxA + 1) % 3;
+          const t = wrapped - Math.floor(wrapped);
+
+          const topCol = lerpColor(palettes[idxA].top, palettes[idxB].top, t);
+          const midCol = lerpColor(palettes[idxA].mid, palettes[idxB].mid, t);
+          const botCol = lerpColor(palettes[idxA].bot, palettes[idxB].bot, t);
+          const hillFarCol = lerpColor(palettes[idxA].hillFar, palettes[idxB].hillFar, t);
+          const hillNearCol = lerpColor(palettes[idxA].hillNear, palettes[idxB].hillNear, t);
+
+          const grad = ctx.createLinearGradient(0, 0, 0, height);
+          grad.addColorStop(0, topCol);
+          grad.addColorStop(0.58, midCol);
+          grad.addColorStop(1, botCol);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, width, height);
+
+          const nightWeight = idxA === 2 ? 1 - t : idxB === 2 ? t : 0;
+          const sunsetWeight = idxA === 1 ? 1 - t : idxB === 1 ? t : 0;
+
+          if (nightWeight > 0.05) {
+            ctx.save();
+            for (let i = 0; i < 42; i++) {
+              const sx = (((i * 197 + 43) % 1000) / 1000) * width;
+              const sy = (((i * 313 + 29) % 1000) / 1000) * (height * 0.68);
+              const twinkle = 0.45 + 0.55 * Math.sin(time * (2 + (i % 4)) + i);
+              ctx.globalAlpha = nightWeight * twinkle * 0.9;
+              ctx.fillStyle = i % 5 === 0 ? '#FDE68A' : '#FFFFFF';
+              ctx.beginPath();
+              ctx.arc(sx, sy, i % 7 === 0 ? 2.4 : 1.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          const cx = width * 0.78;
+          const cy = height * (0.2 + sunsetWeight * 0.22) + Math.sin(time * 0.4) * 5;
+
+          if (nightWeight < 0.98) {
+            ctx.save();
+            ctx.globalAlpha = 1 - nightWeight;
+            const sg = ctx.createRadialGradient(cx, cy, 12, cx, cy, 150);
+            sg.addColorStop(0, sunsetWeight > 0.4 ? 'rgba(255,237,213,0.95)' : 'rgba(255,251,214,0.95)');
+            sg.addColorStop(0.35, sunsetWeight > 0.4 ? 'rgba(249,115,22,0.5)' : 'rgba(253,224,71,0.45)');
+            sg.addColorStop(1, 'rgba(253,224,71,0)');
+            ctx.fillStyle = sg;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 150, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = sunsetWeight > 0.4 ? '#FDBA74' : '#FEF9C3';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 34 + sunsetWeight * 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          if (nightWeight > 0.02) {
+            ctx.save();
+            ctx.globalAlpha = nightWeight;
+            const my = height * 0.2 + Math.sin(time * 0.4) * 5;
+            const mg = ctx.createRadialGradient(cx, my, 10, cx, my, 115);
+            mg.addColorStop(0, 'rgba(224,242,254,0.55)');
+            mg.addColorStop(1, 'rgba(224,242,254,0)');
+            ctx.fillStyle = mg;
+            ctx.beginPath();
+            ctx.arc(cx, my, 115, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#FEF9C3';
+            ctx.beginPath();
+            ctx.arc(cx, my, 28, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = midCol;
+            ctx.beginPath();
+            ctx.arc(cx + 11, my - 6, 24, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          for (const c of bgClouds) {
+            ctx.save();
+            ctx.translate(c.x, c.y);
+            ctx.scale(c.scale, c.scale);
+            const ca = c.opacity * (1 - nightWeight * 0.45);
+            ctx.fillStyle = nightWeight > 0.5 ? `rgba(199,210,254,${ca})` : `rgba(255,255,255,${ca})`;
+            ctx.beginPath();
+            ctx.arc(0, 0, 26, 0, Math.PI * 2);
+            ctx.arc(24, -8, 30, 0, Math.PI * 2);
+            ctx.arc(52, 0, 24, 0, Math.PI * 2);
+            ctx.arc(26, 10, 24, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          drawParallaxHorizon(ctx, width, height, scrollX * 0.18, hillFarCol, 0.42, 68, 0.0032);
+          drawParallaxHorizon(ctx, width, height, scrollX * 0.36, hillNearCol, 0.62, 42, 0.0052);
+
+          const windAlpha = Math.min(1, 0.25 + (speedMult - 1) * 0.45);
+          for (const w of windStreaks) {
+            ctx.strokeStyle = `rgba(255,255,255,${w.alpha * windAlpha})`;
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(w.x, w.y);
+            ctx.lineTo(w.x + w.length * (0.8 + speedMult * 0.35), w.y);
+            ctx.stroke();
+          }
+        }
+
+        function drawStar(ctx, x, y, radius, color, rot) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(rot);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          for (let i = 0; i < 4; i++) {
+            const a = (i * Math.PI) / 2;
+            ctx.lineTo(Math.cos(a) * radius, Math.sin(a) * radius);
+            ctx.lineTo(Math.cos(a + Math.PI / 4) * radius * 0.35, Math.sin(a + Math.PI / 4) * radius * 0.35);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        function drawPlayer(ctx, p, time) {
+          if (p.invulnerableTimer > 0 && Math.floor(time * 16) % 2 === 0) {
+            ctx.save();
+            ctx.globalAlpha = 0.45;
+            drawMonkeyCarpet(ctx, p, time);
+            ctx.restore();
+          } else {
+            drawMonkeyCarpet(ctx, p, time);
+          }
+        }
+
+        function drawMonkeyCarpet(ctx, p, time) {
+          const cx = p.x + p.width * 0.5;
+          const cy = p.y + p.height * 0.5 + Math.sin(time * 7) * 2.5;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(p.tilt);
+
+          const glow = ctx.createRadialGradient(0, 18, 6, 0, 18, 56);
+          glow.addColorStop(0, 'rgba(251, 191, 36, 0.45)');
+          glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.ellipse(0, 18, 58, 18, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          const wb = Math.sin(time * 12) * 4;
+          const wm = Math.cos(time * 12) * 2.5;
+
+          ctx.strokeStyle = '#FACC15';
+          ctx.lineWidth = 3;
+          ctx.lineCap = 'round';
+          for (let i = -1; i <= 1; i += 2) {
+            ctx.beginPath();
+            ctx.moveTo(-46, 15 + i * 3);
+            ctx.quadraticCurveTo(-56, 15 + i * 3 + wb, -64, 17 + i * 4 + wb * 1.2);
+            ctx.stroke();
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(-48, 12 + wb * 0.5);
+          ctx.quadraticCurveTo(-12, 8 + wm, 46, 11);
+          ctx.quadraticCurveTo(52, 16, 44, 22);
+          ctx.quadraticCurveTo(-10, 20 + wm, -46, 22 + wb * 0.5);
+          ctx.closePath();
+          const cg = ctx.createLinearGradient(-48, 8, 48, 22);
+          cg.addColorStop(0, '#BE123C');
+          cg.addColorStop(0.5, '#E11D48');
+          cg.addColorStop(1, '#9F1239');
+          ctx.fillStyle = cg;
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#FDE047';
+          ctx.stroke();
+
+          ctx.fillStyle = '#0D9488';
+          ctx.beginPath();
+          ctx.ellipse(0, 15 + wm * 0.4, 24, 4, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#FDE047';
+          for (let dx = -16; dx <= 16; dx += 16) {
+            ctx.beginPath();
+            ctx.moveTo(dx, 12 + wm * 0.4);
+            ctx.lineTo(dx + 4, 15 + wm * 0.4);
+            ctx.lineTo(dx, 18 + wm * 0.4);
+            ctx.lineTo(dx - 4, 15 + wm * 0.4);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          ctx.strokeStyle = '#FACC15';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.moveTo(46, 13);
+          ctx.quadraticCurveTo(54, 16, 58, 22);
+          ctx.stroke();
+
+          // Monkey tail & body
+          ctx.strokeStyle = '#78350F';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(-14, 6);
+          ctx.bezierCurveTo(-32, 4 + wb, -38, -14 + wb, -26, -18 + Math.sin(time * 10) * 5);
+          ctx.stroke();
+
+          ctx.fillStyle = '#78350F';
+          ctx.beginPath();
+          ctx.ellipse(-6, 10, 10, 6, 0.2, 0, Math.PI * 2);
+          ctx.ellipse(8, 11, 10, 5.5, -0.1, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#92400E';
+          ctx.beginPath();
+          ctx.ellipse(-2, -3, 13, 15, 0.15, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#FDE68A';
+          ctx.beginPath();
+          ctx.ellipse(2, -2, 8, 10, 0.15, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#06B6D4';
+          ctx.lineWidth = 5.5;
+          ctx.beginPath();
+          ctx.moveTo(-4, -14);
+          ctx.quadraticCurveTo(-22, -16 + wb, -36, -10 + wb * 1.4);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#78350F';
+          ctx.lineWidth = 5.5;
+          ctx.beginPath();
+          ctx.moveTo(6, -6);
+          ctx.quadraticCurveTo(18, -2, 24, 9);
+          ctx.stroke();
+
+          ctx.fillStyle = '#78350F';
+          ctx.beginPath();
+          ctx.arc(-8, -24, 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#FDBA74';
+          ctx.beginPath();
+          ctx.arc(-8, -24, 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#92400E';
+          ctx.beginPath();
+          ctx.arc(3, -23, 14, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#FDE68A';
+          ctx.beginPath();
+          ctx.ellipse(8, -24, 8, 7, 0, 0, Math.PI * 2);
+          ctx.ellipse(9, -17, 10, 7.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#92400E';
+          ctx.beginPath();
+          ctx.arc(-9, -21, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#FDBA74';
+          ctx.beginPath();
+          ctx.arc(-9, -21, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#DC2626';
+          ctx.beginPath();
+          ctx.moveTo(-6, -33);
+          ctx.lineTo(10, -33);
+          ctx.lineTo(7, -43);
+          ctx.lineTo(-3, -43);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#FACC15';
+          ctx.fillRect(-6, -34, 16, 2.5);
+          ctx.beginPath();
+          ctx.arc(2, -43, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (p.hitFlashTimer > 0) {
+            ctx.strokeStyle = '#1E293B';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(4, -27);
+            ctx.lineTo(9, -23);
+            ctx.moveTo(9, -27);
+            ctx.lineTo(4, -23);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.arc(6.5, -25, 3.8, 0, Math.PI * 2);
+            ctx.arc(13, -25, 3.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#0F172A';
+            ctx.beginPath();
+            ctx.arc(7.8, -25, 2, 0, Math.PI * 2);
+            ctx.arc(14, -25, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.arc(8.4, -25.8, 0.8, 0, Math.PI * 2);
+            ctx.arc(14.5, -25.8, 0.7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = '#451A03';
+          ctx.beginPath();
+          ctx.arc(13, -19.5, 1.4, 0, Math.PI * 2);
+          ctx.arc(16, -19.5, 1.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#451A03';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          if (p.hitFlashTimer > 0) {
+            ctx.arc(12, -14, 3, 0, Math.PI * 2);
+          } else if (p.happyTimer > 0) {
+            ctx.arc(11, -16.5, 5, 0.1, Math.PI - 0.1);
+            ctx.fillStyle = '#FB7185';
+            ctx.fill();
+          } else {
+            ctx.arc(11, -16.5, 4.5, 0.15, Math.PI - 0.2);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        function drawSingleBanana(ctx, x, y, scale) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.scale(scale, scale);
+          ctx.beginPath();
+          ctx.moveTo(-12, -12);
+          ctx.quadraticCurveTo(15, -6, 12, 15);
+          ctx.quadraticCurveTo(2, 5, -12, -12);
+          ctx.closePath();
+          const bg = ctx.createLinearGradient(-12, -12, 12, 15);
+          bg.addColorStop(0, '#FEF08A');
+          bg.addColorStop(0.5, '#FACC15');
+          bg.addColorStop(1, '#EAB308');
+          ctx.fillStyle = bg;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#92400E';
+          ctx.stroke();
+          ctx.fillStyle = '#78350F';
+          ctx.beginPath();
+          ctx.arc(-12, -12, 2.5, 0, Math.PI * 2);
+          ctx.arc(12, 15, 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+          ctx.lineWidth = 2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-4, -7);
+          ctx.quadraticCurveTo(5, -2, 7, 7);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        function drawCollectible(ctx, item, time) {
+          ctx.save();
+          ctx.translate(item.x, item.y);
+          if (item.kind === 'banana') {
+            const pulse = 1 + Math.sin(time * 6 + item.phase) * 0.08;
+            ctx.scale(pulse, pulse);
+            ctx.rotate(Math.sin(time * 4 + item.phase) * 0.18);
+            const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, 28);
+            aura.addColorStop(0, 'rgba(253, 224, 71, 0.65)');
+            aura.addColorStop(1, 'rgba(253, 224, 71, 0)');
+            ctx.fillStyle = aura;
+            ctx.beginPath();
+            ctx.arc(0, 0, 28, 0, Math.PI * 2);
+            ctx.fill();
+            drawSingleBanana(ctx, 0, 0, 1);
+          } else if (item.kind === 'bunch') {
+            const pulse = 1 + Math.sin(time * 7 + item.phase) * 0.1;
+            ctx.scale(pulse, pulse);
+            const aura = ctx.createRadialGradient(0, 0, 6, 0, 0, 38);
+            aura.addColorStop(0, 'rgba(251, 191, 36, 0.8)');
+            aura.addColorStop(1, 'rgba(251, 191, 36, 0)');
+            ctx.fillStyle = aura;
+            ctx.beginPath();
+            ctx.arc(0, 0, 38, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.save(); ctx.translate(-8, -2); ctx.rotate(-0.22); drawSingleBanana(ctx, 0, 0, 0.9); ctx.restore();
+            ctx.save(); ctx.translate(8, 2); ctx.rotate(0.22); drawSingleBanana(ctx, 0, 0, 0.9); ctx.restore();
+            drawSingleBanana(ctx, 0, 0, 0.95);
+            drawStar(ctx, 14, -14, 6, '#FEF08A', time * 3);
+          } else if (item.kind === 'heart') {
+            const pulse = 1 + Math.sin(time * 6) * 0.1;
+            ctx.scale(pulse, pulse);
+            const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, 28);
+            aura.addColorStop(0, 'rgba(244, 63, 94, 0.55)');
+            aura.addColorStop(1, 'rgba(244, 63, 94, 0)');
+            ctx.fillStyle = aura;
+            ctx.beginPath();
+            ctx.arc(0, 0, 28, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#F43F5E';
+            ctx.strokeStyle = '#FFF1F2';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(0, 10);
+            ctx.bezierCurveTo(-16, -2, -14, -14, -5, -14);
+            ctx.bezierCurveTo(-1, -14, 0, -10, 0, -8);
+            ctx.bezierCurveTo(0, -10, 1, -14, 5, -14);
+            ctx.bezierCurveTo(14, -14, 16, -2, 0, 10);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        function drawObstacle(ctx, obs, time) {
+          ctx.save();
+          ctx.translate(obs.x + obs.width * 0.5, obs.y + obs.height * 0.5);
+          const w = obs.width, h = obs.height;
+
+          if (obs.kind === 'storm_cloud') {
+            const pulse = 1 + Math.sin(time * 5 + obs.phase) * 0.03;
+            ctx.scale(pulse, pulse);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+            ctx.beginPath(); ctx.ellipse(0, 4, w * 0.52, h * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+            for (let i = -2; i <= 2; i++) {
+              const rx = i * 11, ry = (time * 90 + i * 17) % 18;
+              ctx.beginPath(); ctx.moveTo(rx, h * 0.25 + ry * 0.4); ctx.lineTo(rx - 4, h * 0.25 + ry * 0.4 + 9); ctx.stroke();
+            }
+            const g = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.4);
+            g.addColorStop(0, '#475569'); g.addColorStop(0.55, '#334155'); g.addColorStop(1, '#1E293B');
+            ctx.fillStyle = g; ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(-w * 0.24, 4, h * 0.32, 0, Math.PI * 2);
+            ctx.arc(-w * 0.04, -h * 0.14, h * 0.38, 0, Math.PI * 2);
+            ctx.arc(w * 0.22, 2, h * 0.3, 0, Math.PI * 2);
+            ctx.arc(0, h * 0.12, h * 0.28, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#FACC15';
+            ctx.beginPath(); ctx.arc(-10, -2, 3.5, 0, Math.PI * 2); ctx.arc(6, -2, 3.5, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.moveTo(-15, -7); ctx.lineTo(-6, -4); ctx.moveTo(11, -7); ctx.lineTo(2, -4); ctx.stroke();
+            if (Math.sin(time * 9 + obs.phase * 3) > 0.35) {
+              ctx.fillStyle = '#FDE047'; ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.moveTo(-2, h * 0.18); ctx.lineTo(-10, h * 0.44); ctx.lineTo(-2, h * 0.44);
+              ctx.lineTo(-7, h * 0.7); ctx.lineTo(8, h * 0.38); ctx.lineTo(0, h * 0.38);
+              ctx.closePath(); ctx.fill(); ctx.stroke();
+            }
+          } else if (obs.kind === 'bird') {
+            const wingY = Math.sin(time * 16 + obs.phase) * 14;
+            ctx.fillStyle = '#1E1B4B';
+            ctx.beginPath(); ctx.moveTo(w * 0.25, 0); ctx.lineTo(w * 0.52, -8); ctx.lineTo(w * 0.48, 0); ctx.lineTo(w * 0.52, 8); ctx.closePath(); ctx.fill();
+            const bg = ctx.createLinearGradient(-w * 0.3, -h * 0.3, w * 0.3, h * 0.3);
+            bg.addColorStop(0, '#EF4444'); bg.addColorStop(1, '#991B1B');
+            ctx.fillStyle = bg; ctx.strokeStyle = '#450A0A'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.ellipse(0, 2, w * 0.32, h * 0.34, -0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#F59E0B'; ctx.strokeStyle = '#78350F'; ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.moveTo(-w * 0.24, -4); ctx.quadraticCurveTo(-w * 0.55, -2, -w * 0.52, 6); ctx.lineTo(-w * 0.22, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(-w * 0.14, -4, 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0F172A'; ctx.beginPath(); ctx.arc(-w * 0.16, -4, 2.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#FB7185'; ctx.strokeStyle = '#450A0A'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(-4, 0); ctx.quadraticCurveTo(10, -18 + wingY, 22, -4 + wingY * 0.7); ctx.quadraticCurveTo(10, 6, -4, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+          } else if (obs.kind === 'barrel') {
+            ctx.rotate(obs.rotation);
+            const rx = w * 0.42, ry = h * 0.44;
+            ctx.fillStyle = '#B45309'; ctx.strokeStyle = '#451A03'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); roundRectPath(ctx, -rx, -ry, rx * 2, ry * 2, 10); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#78350F'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(-rx, -ry * 0.35); ctx.lineTo(rx, -ry * 0.35); ctx.moveTo(-rx, ry * 0.35); ctx.lineTo(rx, ry * 0.35); ctx.stroke();
+            ctx.fillStyle = '#475569'; ctx.fillRect(-rx * 0.65, -ry, 6, ry * 2); ctx.fillRect(rx * 0.65 - 6, -ry, 6, ry * 2);
+            ctx.strokeStyle = '#FEF08A'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(-7, -7); ctx.lineTo(7, 7); ctx.moveTo(7, -7); ctx.lineTo(-7, 7); ctx.stroke();
+          } else if (obs.kind === 'totem') {
+            ctx.rotate(obs.rotation);
+            const r = Math.min(w, h) * 0.42;
+            ctx.fillStyle = '#F97316'; ctx.strokeStyle = '#431407'; ctx.lineWidth = 2;
+            for (let i = 0; i < 8; i++) {
+              ctx.save(); ctx.rotate((i / 8) * Math.PI * 2);
+              ctx.beginPath(); ctx.moveTo(-5, -r + 3); ctx.lineTo(0, -r - 9); ctx.lineTo(5, -r + 3); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+            }
+            const tg = ctx.createRadialGradient(-4, -4, 3, 0, 0, r);
+            tg.addColorStop(0, '#A855F7'); tg.addColorStop(1, '#581C87');
+            ctx.fillStyle = tg; ctx.strokeStyle = '#2E1065'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#FDE047'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(0, 0, r * 0.52, 0, Math.PI * 2); ctx.stroke();
+          } else if (obs.kind === 'tornado') {
+            for (let i = 0; i < 5; i++) {
+              const pr = i / 4, y = -h * 0.36 + pr * h * 0.72, rx = w * 0.48 * (1 - pr * 0.65), ry = 7 - pr * 2;
+              const sway = Math.sin(time * 12 + obs.phase + i * 1.1) * 5;
+              ctx.fillStyle = i % 2 === 0 ? 'rgba(56,189,248,0.45)' : 'rgba(148,163,184,0.55)';
+              ctx.strokeStyle = '#E0F2FE'; ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.ellipse(sway, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            }
+            ctx.fillStyle = '#FEF08A';
+            for (let i = 0; i < 4; i++) {
+              const a = time * 9 + obs.phase + i * 1.6;
+              ctx.beginPath(); ctx.arc(Math.cos(a) * w * 0.42, Math.sin(a * 0.7) * h * 0.32, 2.5, 0, Math.PI * 2); ctx.fill();
+            }
+          } else if (obs.kind === 'meteor') {
+            const r = Math.min(w, h) * 0.38;
+            const fl = 1 + Math.sin(time * 22) * 0.14;
+            const tg = ctx.createLinearGradient(-r, 0, r * 2.3, -r * 0.9);
+            tg.addColorStop(0, 'rgba(251,191,36,0.95)'); tg.addColorStop(0.45, 'rgba(249,115,22,0.75)'); tg.addColorStop(1, 'rgba(239,68,68,0)');
+            ctx.fillStyle = tg;
+            ctx.beginPath(); ctx.moveTo(0, -r * 0.9); ctx.lineTo(r * 2.4 * fl, -r * 0.7); ctx.lineTo(0, r * 0.9); ctx.closePath(); ctx.fill();
+            ctx.rotate(obs.rotation);
+            const rg = ctx.createRadialGradient(-4, -4, 3, 0, 0, r);
+            rg.addColorStop(0, '#FDE047'); rg.addColorStop(0.55, '#EA580C'); rg.addColorStop(1, '#7C2D12');
+            ctx.fillStyle = rg; ctx.strokeStyle = '#431407'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = 'rgba(67,20,7,0.45)';
+            ctx.beginPath(); ctx.arc(-6, -5, 4, 0, Math.PI * 2); ctx.arc(7, 5, 3, 0, Math.PI * 2); ctx.fill();
+          } else if (obs.kind === 'rocket') {
+            const p = 1 + Math.sin(time * 24 + obs.phase) * 0.18;
+            ctx.fillStyle = '#FACC15';
+            ctx.beginPath(); ctx.moveTo(w * 0.34, -7); ctx.lineTo(w * 0.65 * p, 0); ctx.lineTo(w * 0.34, 7); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#DC2626';
+            ctx.beginPath(); ctx.moveTo(w * 0.12, -h * 0.25); ctx.lineTo(w * 0.36, -h * 0.5); ctx.lineTo(w * 0.34, -h * 0.15); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(w * 0.12, h * 0.25); ctx.lineTo(w * 0.36, h * 0.5); ctx.lineTo(w * 0.34, h * 0.15); ctx.closePath(); ctx.fill();
+            const bg = ctx.createLinearGradient(0, -h * 0.28, 0, h * 0.28);
+            bg.addColorStop(0, '#F8FAFC'); bg.addColorStop(0.5, '#E2E8F0'); bg.addColorStop(1, '#94A3B8');
+            ctx.fillStyle = bg; ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 2.2;
+            ctx.beginPath(); roundRectPath(ctx, -w * 0.2, -h * 0.26, w * 0.54, h * 0.52, 6); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#EF4444'; ctx.fillRect(w * 0.04, -h * 0.24, 9, h * 0.48);
+            ctx.beginPath(); ctx.moveTo(-w * 0.2, -h * 0.27); ctx.lineTo(-w * 0.48, 0); ctx.lineTo(-w * 0.2, h * 0.27); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#38BDF8'; ctx.beginPath(); ctx.arc(-w * 0.05, 0, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+
+          ctx.restore();
+        }
+
+        function drawGorillaBoss(ctx, boss, time) {
+          if (!boss.active && !boss.exiting) return;
+          const cx = boss.x + boss.width * 0.5;
+          const cy = boss.y + boss.height * 0.5 + Math.sin(time * 4.5) * 4;
+          ctx.save();
+          ctx.translate(cx, cy);
+
+          const aura = ctx.createRadialGradient(0, 0, 20, 0, 0, 108);
+          aura.addColorStop(0, 'rgba(239, 68, 68, 0.35)');
+          aura.addColorStop(0.6, 'rgba(126, 34, 206, 0.18)');
+          aura.addColorStop(1, 'rgba(126, 34, 206, 0)');
+          ctx.fillStyle = aura;
+          ctx.beginPath(); ctx.arc(0, 0, 108, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = '#1E1B4B'; ctx.strokeStyle = '#F97316'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(-34, 48, 22, 0, Math.PI * 2); ctx.arc(0, 44, 28, 0, Math.PI * 2); ctx.arc(36, 48, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          const bg = ctx.createLinearGradient(-45, -35, 45, 45);
+          bg.addColorStop(0, '#334155'); bg.addColorStop(0.5, '#1E293B'); bg.addColorStop(1, '#0F172A');
+          ctx.fillStyle = bg; ctx.strokeStyle = '#020617'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.ellipse(2, 6, 46, 42, -0.06, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = '#475569';
+          ctx.beginPath(); ctx.ellipse(-8, 12, 26, 22, 0.1, 0, Math.PI * 2); ctx.fill();
+
+          const windup = boss.windupTimer > 0;
+          const armAngle = windup ? -0.85 - Math.sin(time * 24) * 0.15 : boss.roarTimer > 0 ? Math.sin(time * 20) * 0.45 : Math.sin(time * 5) * 0.12;
+          ctx.save();
+          ctx.translate(-24, -4);
+          ctx.rotate(armAngle);
+          ctx.fillStyle = '#1E293B'; ctx.strokeStyle = '#020617'; ctx.lineWidth = 3;
+          ctx.beginPath(); roundRectPath(ctx, -36, -12, 42, 24, 12); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = windup ? '#EA580C' : '#334155';
+          ctx.beginPath(); ctx.arc(-38, 0, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          if (windup) {
+            const fg = ctx.createRadialGradient(-38, 0, 2, -38, 0, 28);
+            fg.addColorStop(0, '#FEF08A'); fg.addColorStop(0.5, 'rgba(249,115,22,0.85)'); fg.addColorStop(1, 'rgba(239,68,68,0)');
+            ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(-38, 0, 28, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+
+          ctx.fillStyle = '#1E293B'; ctx.strokeStyle = '#020617'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(-8, -36, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#334155';
+          ctx.beginPath(); ctx.arc(16, -40, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#64748B';
+          ctx.beginPath(); ctx.ellipse(-18, -28, 18, 15, 0, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = '#FACC15'; ctx.strokeStyle = '#78350F'; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-26, -58); ctx.lineTo(-20, -72); ctx.lineTo(-10, -61); ctx.lineTo(-2, -75);
+          ctx.lineTo(6, -61); ctx.lineTo(14, -70); ctx.lineTo(14, -56);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = '#FACC15';
+          ctx.beginPath(); ctx.arc(-22, -41, 4.5, 0, Math.PI * 2); ctx.arc(-8, -41, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#DC2626';
+          ctx.beginPath(); ctx.arc(-23, -41, 2.3, 0, Math.PI * 2); ctx.arc(-9, -41, 2.3, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#020617'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-29, -49); ctx.lineTo(-17, -45); ctx.moveTo(-1, -49); ctx.lineTo(-12, -45); ctx.stroke();
+
+          const mouthOpen = boss.roarTimer > 0 || windup ? 10 : 5;
+          ctx.fillStyle = '#450A0A'; ctx.strokeStyle = '#020617'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(-18, -22, 11, mouthOpen, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.moveTo(-25, -24); ctx.lineTo(-22, -17); ctx.lineTo(-19, -24);
+          ctx.moveTo(-14, -24); ctx.lineTo(-11, -17); ctx.lineTo(-8, -24);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        function drawFireball(ctx, fb, time) {
+          ctx.save();
+          ctx.translate(fb.x, fb.y);
+          ctx.rotate(Math.atan2(fb.vy, fb.vx));
+          const fl = 1 + Math.sin(time * 26 + fb.phase) * 0.15;
+          const r = fb.radius;
+
+          const gl = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.9);
+          gl.addColorStop(0, 'rgba(254,240,138,0.95)'); gl.addColorStop(0.45, 'rgba(249,115,22,0.7)'); gl.addColorStop(1, 'rgba(220,38,38,0)');
+          ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = '#EF4444';
+          ctx.beginPath(); ctx.moveTo(0, -r * 0.95); ctx.quadraticCurveTo(-r * 1.4, -r * 0.5, -r * 2.5 * fl, 0); ctx.quadraticCurveTo(-r * 1.4, r * 0.5, 0, r * 0.95); ctx.closePath(); ctx.fill();
+
+          ctx.fillStyle = '#F97316';
+          ctx.beginPath(); ctx.moveTo(0, -r * 0.65); ctx.quadraticCurveTo(-r, 0, -r * 1.8 * fl, 0); ctx.quadraticCurveTo(-r, 0, 0, r * 0.65); ctx.closePath(); ctx.fill();
+
+          ctx.fillStyle = '#FEF08A'; ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(r * 0.15, 0, r * 0.36, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        function drawParticles(ctx, particles) {
+          for (const p of particles) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            if (p.shape === 'star') {
+              drawStar(ctx, p.x, p.y, p.size, p.color, p.life * 6);
+            } else if (p.shape === 'spark') {
+              ctx.strokeStyle = p.color;
+              ctx.lineWidth = Math.max(1.5, p.size * 0.45);
+              ctx.lineCap = 'round';
+              ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.03, p.y - p.vy * 0.03); ctx.stroke();
+            } else {
+              ctx.fillStyle = p.color;
+              ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+
+        function drawFloatingTexts(ctx, texts) {
+          for (const ft of texts) {
+            const pr = 1 - ft.life / ft.maxLife;
+            const alpha = pr < 0.7 ? 1 : 1 - (pr - 0.7) / 0.3;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, alpha);
+            ctx.translate(ft.x, ft.y);
+            ctx.scale(ft.scale, ft.scale);
+            ctx.font = '700 22px Fredoka, Cairo, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.strokeText(ft.text, 0, 0);
+            ctx.fillStyle = ft.color;
+            ctx.fillText(ft.text, 0, 0);
+            ctx.restore();
+          }
+        }
+
+        function drawLevelBanner(ctx, w, h, title, hint, timer, maxTimer) {
+          if (timer <= 0) return;
+          const elapsed = maxTimer - timer;
+          const fadeIn = Math.min(1, elapsed / 0.25);
+          const fadeOut = Math.min(1, timer / 0.45);
+          const alpha = Math.min(fadeIn, fadeOut);
+          const sc = elapsed < 0.25 ? 0.85 + 0.15 * fadeIn : 1;
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.translate(w * 0.5, h * 0.22);
+          ctx.scale(sc, sc);
+          const boxW = Math.min(w - 32, 430), boxH = 88;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+          ctx.strokeStyle = '#FACC15';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          roundRectPath(ctx, -boxW * 0.5, -boxH * 0.5, boxW, boxH, 16);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.font = '700 28px Fredoka, Cairo, sans-serif';
+          ctx.fillStyle = '#FDE047';
+          ctx.fillText(title, 0, -4, boxW - 28);
+          ctx.font = '600 14px "Plus Jakarta Sans", Cairo, sans-serif';
+          ctx.fillStyle = '#E2E8F0';
+          ctx.fillText(hint, 0, 24, boxW - 28);
+          ctx.restore();
+        }
+
+        /* ==================== GAME STATE & DOM ==================== */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const savedLang = localStorage.getItem(LANG_KEY);
+        let language = (savedLang === 'it' || savedLang === 'fr' || savedLang === 'en' || savedLang === 'ar') ? savedLang : 'it';
+        let gameState = 'TITLE_MENU';
+        let musicOn = true;
+        let sfxOn = true;
+        let touchDir = null;
+
+        const sim = {
+          width: window.innerWidth,
+          height: window.innerHeight,
+          time: 0,
+          scrollX: 0,
+          score: 0,
+          highScore: Number(localStorage.getItem(HIGH_SCORE_KEY) || '0') || 0,
+          bananas: 0,
+          level: 1,
+          skyBlend: 0,
+          levelBannerTimer: 0,
+          levelBannerDuration: 2.8,
+          levelBannerTheme: 'Giorno',
+          lives: 3,
+          maxLives: 3,
+          speedMultiplier: 1.0,
+          combo: 0,
+          comboTimer: 0,
+          isNewRecord: false,
+          shakeTimer: 0,
+          shakeMagnitude: 0,
+          obstacleSpawnTimer: 0.8,
+          collectibleSpawnTimer: 1.1,
+          nextId: 1,
+          lastHudSync: 0,
+          keys: { up: false, down: false },
+          prevDir: 0,
+          player: { x: 130, y: 300, vy: 0, width: 96, height: 68, tilt: 0, invulnerableTimer: 0, happyTimer: 0, hitFlashTimer: 0 },
+          collectibles: [],
+          obstacles: [],
+          fireballs: [],
+          particles: [],
+          floatingTexts: [],
+          bgClouds: [],
+          windStreaks: [],
+          lastBossLevel: 0,
+          boss: { active: false, entering: false, exiting: false, x: 1400, y: 260, targetX: 1020, width: 124, height: 132, timeLeft: 30, duration: 30, attackTimer: 1.4, windupTimer: 0, roarTimer: 0, movePhase: 0, tier: 1 },
+        };
+
+        const el = {
+          hudHeader: document.getElementById('hudHeader'),
+          mobileStrip: document.getElementById('mobileStrip'),
+          bossBarWrap: document.getElementById('bossBarWrap'),
+          touchControls: document.getElementById('touchControls'),
+          titleOverlay: document.getElementById('titleOverlay'),
+          pauseOverlay: document.getElementById('pauseOverlay'),
+          gameOverOverlay: document.getElementById('gameOverOverlay'),
+          brandTitle: document.getElementById('brandTitle'),
+          lblLevel: document.getElementById('lblLevel'),
+          hudLevel: document.getElementById('hudLevel'),
+          hudTheme: document.getElementById('hudTheme'),
+          lblPoints: document.getElementById('lblPoints'),
+          hudScore: document.getElementById('hudScore'),
+          lblBananas: document.getElementById('lblBananas'),
+          hudBananas: document.getElementById('hudBananas'),
+          hudNextLevel: document.getElementById('hudNextLevel'),
+          lblSpeed: document.getElementById('lblSpeed'),
+          hudSpeed: document.getElementById('hudSpeed'),
+          lblRecord: document.getElementById('lblRecord'),
+          hudRecord: document.getElementById('hudRecord'),
+          livesBox: document.getElementById('livesBox'),
+          livesText: document.getElementById('livesText'),
+          btnMusic: document.getElementById('btnMusic'),
+          lblMusic: document.getElementById('lblMusic'),
+          btnSfx: document.getElementById('btnSfx'),
+          lblSfx: document.getElementById('lblSfx'),
+          iconSfxOn: document.getElementById('iconSfxOn'),
+          iconSfxOff: document.getElementById('iconSfxOff'),
+          btnPause: document.getElementById('btnPause'),
+          lblPause: document.getElementById('lblPause'),
+          iconPause: document.getElementById('iconPause'),
+          iconPlay: document.getElementById('iconPlay'),
+          mobLblLevel: document.getElementById('mobLblLevel'),
+          mobLevel: document.getElementById('mobLevel'),
+          mobLblPoints: document.getElementById('mobLblPoints'),
+          mobScore: document.getElementById('mobScore'),
+          mobLblBananas: document.getElementById('mobLblBananas'),
+          mobBananas: document.getElementById('mobBananas'),
+          mobSpeed: document.getElementById('mobSpeed'),
+          bossTitle: document.getElementById('bossTitle'),
+          bossTimer: document.getElementById('bossTimer'),
+          bossFill: document.getElementById('bossFill'),
+          bossHint: document.getElementById('bossHint'),
+          btnTouchUp: document.getElementById('btnTouchUp'),
+          btnTouchDown: document.getElementById('btnTouchDown'),
+          lblLang: document.getElementById('lblLang'),
+          titleHeading: document.getElementById('titleHeading'),
+          controlsHint: document.getElementById('controlsHint'),
+          btnStart: document.getElementById('btnStart'),
+          btnDownload: document.getElementById('btnDownload'),
+          lblDownload: document.getElementById('lblDownload'),
+          pauseTitle: document.getElementById('pauseTitle'),
+          pauseSummary: document.getElementById('pauseSummary'),
+          btnResume: document.getElementById('btnResume'),
+          btnRestartPause: document.getElementById('btnRestartPause'),
+          newRecordBadge: document.getElementById('newRecordBadge'),
+          gameOverTitle: document.getElementById('gameOverTitle'),
+          gameOverSubtitle: document.getElementById('gameOverSubtitle'),
+          statLblLevel: document.getElementById('statLblLevel'),
+          statValLevel: document.getElementById('statValLevel'),
+          statLblScore: document.getElementById('statLblScore'),
+          statValScore: document.getElementById('statValScore'),
+          statLblBananas: document.getElementById('statLblBananas'),
+          statValBananas: document.getElementById('statValBananas'),
+          statLblSpeed: document.getElementById('statLblSpeed'),
+          statValSpeed: document.getElementById('statValSpeed'),
+          lblAllTimeRecord: document.getElementById('lblAllTimeRecord'),
+          finalHighScoreVal: document.getElementById('finalHighScoreVal'),
+          btnPlayAgain: document.getElementById('btnPlayAgain'),
+          lblPlayAgain: document.getElementById('lblPlayAgain'),
+        };
+
+        function getSkyTheme(lvl) {
+          const m = (lvl - 1) % 3;
+          return m === 0 ? 'Giorno' : m === 1 ? 'Tramonto' : 'Notte';
+        }
+
+        function applyTranslations() {
+          const t = TRANSLATIONS[language];
+          document.documentElement.lang = language;
+          document.title = t.pageTitle;
+          document.body.classList.toggle('rtl', language === 'ar');
+
+          [el.hudHeader, el.mobileStrip, el.bossBarWrap, el.titleOverlay, el.pauseOverlay, el.gameOverOverlay].forEach((node) => {
+            node.setAttribute('dir', t.dir);
+          });
+
+          canvas.setAttribute('aria-label', t.canvasAria);
+          el.brandTitle.textContent = t.brandTitle;
+          el.lblLevel.textContent = t.levelLabel;
+          el.lblPoints.textContent = t.pointsLabel;
+          el.lblBananas.textContent = t.bananasLabel;
+          el.lblSpeed.textContent = t.speedLabel;
+          el.lblRecord.textContent = t.recordLabel;
+          el.mobLblLevel.textContent = t.levelShort;
+          el.mobLblPoints.textContent = t.pointsLabel;
+          el.mobLblBananas.textContent = t.bananasLabel;
+
+          el.lblMusic.textContent = musicOn ? t.musicOn : t.musicOff;
+          el.lblSfx.textContent = sfxOn ? t.sfxOn : t.sfxOff;
+          el.lblPause.textContent = gameState === 'PAUSED' ? t.resume : t.pause;
+          el.btnTouchUp.setAttribute('aria-label', t.flyUpAria);
+          el.btnTouchDown.setAttribute('aria-label', t.flyDownAria);
+
+          el.bossTitle.textContent = t.bossTitle;
+          el.bossHint.textContent = t.bossHint;
+
+          el.lblLang.textContent = t.languageLabel;
+          el.titleHeading.textContent = t.brandTitle;
+          el.controlsHint.textContent = t.controlsHint;
+          el.btnStart.textContent = t.startButton;
+          el.lblDownload.textContent = t.downloadButton;
+
+          el.pauseTitle.textContent = t.pauseTitle;
+          el.btnResume.textContent = t.resumeFlight;
+          el.btnRestartPause.textContent = t.restartGame;
+
+          el.newRecordBadge.textContent = t.newRecordBadge;
+          el.gameOverTitle.textContent = t.gameOverTitle;
+          el.gameOverSubtitle.textContent = t.gameOverSubtitle;
+          el.statLblLevel.textContent = t.statLevel;
+          el.statLblScore.textContent = t.statScore;
+          el.statLblBananas.textContent = t.statBananas;
+          el.statLblSpeed.textContent = t.statSpeed;
+          el.lblAllTimeRecord.textContent = t.allTimeRecord;
+          el.lblPlayAgain.textContent = t.playAgain;
+
+          document.querySelectorAll('.lang-btn').forEach((b) => {
+            const active = b.getAttribute('data-lang') === language;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-pressed', String(active));
+          });
+
+          syncHudUI();
+        }
+
+        function syncHudUI() {
+          const t = TRANSLATIONS[language];
+          const theme = getSkyTheme(sim.level);
+          const scoreInt = Math.floor(sim.score);
+          const nextB = sim.level * BANANAS_PER_LEVEL;
+          const speedStr = `${sim.speedMultiplier.toFixed(2)}x`;
+
+          el.hudLevel.textContent = sim.level;
+          el.hudTheme.textContent = `(${t.skyThemes[theme]})`;
+          el.hudScore.textContent = scoreInt;
+          el.hudBananas.textContent = sim.bananas;
+          el.hudNextLevel.textContent = `/${nextB}`;
+          el.hudSpeed.textContent = speedStr;
+          el.hudRecord.textContent = sim.highScore;
+
+          el.mobLevel.textContent = sim.level;
+          el.mobScore.textContent = scoreInt;
+          el.mobBananas.textContent = `${sim.bananas}/${nextB}`;
+          el.mobSpeed.textContent = speedStr;
+
+          const hearts = el.livesBox.querySelectorAll('.heart-icon');
+          hearts.forEach((h, i) => {
+            h.classList.toggle('heart-full', i < sim.lives);
+            h.classList.toggle('heart-empty', i >= sim.lives);
+          });
+          el.livesText.textContent = `${sim.lives}/${sim.maxLives}`;
+          el.livesBox.setAttribute('aria-label', t.livesAria(sim.lives, sim.maxLives));
+
+          const showBoss = sim.boss.active && gameState === 'PLAYING';
+          el.bossBarWrap.classList.toggle('hidden', !showBoss);
+          if (showBoss) {
+            el.bossTimer.textContent = `${Math.ceil(sim.boss.timeLeft)}s`;
+            el.bossFill.style.width = `${Math.max(0, Math.min(100, (sim.boss.timeLeft / sim.boss.duration) * 100))}%`;
+          }
+
+          el.pauseSummary.textContent = `${t.levelLabel} ${sim.level} · ${t.pointsLabel}: ${scoreInt} · ${t.speedLabel}: ${speedStr}`;
+        }
+
+        function setScreenState(next) {
+          gameState = next;
+          const isTitle = next === 'TITLE_MENU';
+          el.hudHeader.classList.toggle('hidden', isTitle);
+          el.mobileStrip.classList.toggle('hidden', isTitle);
+          el.titleOverlay.classList.toggle('hidden', !isTitle);
+          el.pauseOverlay.classList.toggle('hidden', next !== 'PAUSED');
+          el.gameOverOverlay.classList.toggle('hidden', next !== 'GAME_OVER');
+          el.touchControls.classList.toggle('hidden', next !== 'PLAYING');
+          el.btnPause.classList.toggle('hidden', next !== 'PLAYING' && next !== 'PAUSED');
+          el.iconPause.classList.toggle('hidden', next === 'PAUSED');
+          el.iconPlay.classList.toggle('hidden', next !== 'PAUSED');
+          el.lblPause.textContent = next === 'PAUSED' ? TRANSLATIONS[language].resume : TRANSLATIONS[language].pause;
+          syncHudUI();
+        }
+
+        function resetGame() {
+          sim.score = 0;
+          sim.bananas = 0;
+          sim.level = 1;
+          sim.skyBlend = 0;
+          sim.levelBannerTimer = 0;
+          sim.levelBannerTheme = 'Giorno';
+          sim.lives = 3;
+          sim.speedMultiplier = 1.0;
+          sim.combo = 0;
+          sim.comboTimer = 0;
+          sim.isNewRecord = false;
+          sim.shakeTimer = 0;
+          sim.shakeMagnitude = 0;
+          sim.obstacleSpawnTimer = 0.75;
+          sim.collectibleSpawnTimer = 1.1;
+          sim.collectibles = [];
+          sim.obstacles = [];
+          sim.fireballs = [];
+          sim.particles = [];
+          sim.floatingTexts = [];
+          sim.lastBossLevel = 0;
+          sim.boss = {
+            active: false, entering: false, exiting: false,
+            x: sim.width + 180, y: sim.height * 0.4,
+            targetX: Math.max(sim.width * 0.68, sim.width - 210),
+            width: 124, height: 132, timeLeft: 30, duration: 30,
+            attackTimer: 1.4, windupTimer: 0, roarTimer: 0, movePhase: 0, tier: 1,
+          };
+          sim.player = {
+            x: Math.max(72, Math.min(180, sim.width * 0.14)),
+            y: sim.height * 0.45,
+            vy: 0, width: 96, height: 68, tilt: 0,
+            invulnerableTimer: 0, happyTimer: 0, hitFlashTimer: 0,
+          };
+          soundEngine.setSpeed(1.0);
+        }
+
+        function startNewGame() {
+          soundEngine.unlock();
+          soundEngine.setMusic(musicOn);
+          soundEngine.setSfx(sfxOn);
+          soundEngine.stopMusic();
+          resetGame();
+          setScreenState('PLAYING');
+          soundEngine.playStart();
+          if (musicOn) soundEngine.startMusic();
+        }
+
+        function togglePause() {
+          if (gameState === 'PLAYING') {
+            soundEngine.stopMusic();
+            setScreenState('PAUSED');
+          } else if (gameState === 'PAUSED') {
+            if (musicOn) soundEngine.startMusic();
+            setScreenState('PLAYING');
+          }
+        }
+
+        function triggerGameOver() {
+          const finalScore = Math.floor(sim.score);
+          if (finalScore > sim.highScore) {
+            sim.highScore = finalScore;
+            sim.isNewRecord = true;
+            localStorage.setItem(HIGH_SCORE_KEY, String(finalScore));
+          }
+          soundEngine.stopMusic();
+          soundEngine.playGameOver();
+
+          el.newRecordBadge.classList.toggle('hidden', !sim.isNewRecord);
+          el.statValLevel.textContent = sim.level;
+          el.statValScore.textContent = finalScore;
+          el.statValBananas.textContent = sim.bananas;
+          el.statValSpeed.textContent = `${sim.speedMultiplier.toFixed(2)}x`;
+          el.finalHighScoreVal.textContent = sim.highScore;
+
+          setScreenState('GAME_OVER');
+        }
+
+        /* ==================== GAMEPLAY SPAWNING & LOGIC ==================== */
+        function spawnBurst(x, y, colors, count, shape = 'circle', speed = 190) {
+          for (let i = 0; i < count; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const m = speed * (0.35 + Math.random() * 0.85);
+            sim.particles.push({
+              x, y, vx: Math.cos(a) * m, vy: Math.sin(a) * m,
+              size: 3 + Math.random() * 4.5,
+              color: colors[Math.floor(Math.random() * colors.length)],
+              alpha: 1, life: 0.45 + Math.random() * 0.35, maxLife: 0.75, shape,
+            });
+          }
+        }
+
+        function addFloatingText(x, y, text, color, scale = 1) {
+          sim.floatingTexts.push({ x, y, vy: -75, text, color, scale, life: 0.95, maxLife: 0.95 });
+        }
+
+        function spawnCollectiblePattern() {
+          const topPad = 95, botPad = 95;
+          const usableH = Math.max(160, sim.height - topPad - botPad);
+
+          if (sim.lives < sim.maxLives && Math.random() < 0.08) {
+            const y = topPad + Math.random() * usableH;
+            sim.collectibles.push({ id: sim.nextId++, kind: 'heart', x: sim.width + 45, y, baseY: y, radius: 17, phase: Math.random() * Math.PI * 2, collected: false });
+            return;
+          }
+          if (Math.random() < 0.06) {
+            const y = topPad + Math.random() * usableH;
+            sim.collectibles.push({ id: sim.nextId++, kind: 'bunch', x: sim.width + 50, y, baseY: y, radius: 22, phase: Math.random() * Math.PI * 2, collected: false });
+            return;
+          }
+
+          const roll = Math.random();
+          const count = roll < 0.45 ? 1 : roll < 0.85 ? 2 : 3;
+          const startY = topPad + 30 + Math.random() * Math.max(80, usableH - 60);
+          const dir = startY > sim.height * 0.5 ? -1 : 1;
+          for (let i = 0; i < count; i++) {
+            const y = Math.max(topPad, Math.min(sim.height - botPad, startY + i * 52 * dir));
+            sim.collectibles.push({ id: sim.nextId++, kind: 'banana', x: sim.width + 45 + i * 74, y, baseY: y, radius: 16, phase: i * 0.85, collected: false });
+          }
+        }
+
+        function spawnObstacleWave() {
+          const topPad = 86, botPad = 76;
+          const usableH = Math.max(180, sim.height - topPad - botPad);
+          const pool = ['storm_cloud', 'bird', 'barrel'];
+          if (sim.level >= 2) pool.push('totem', 'tornado');
+          if (sim.level >= 3) pool.push('meteor');
+          if (sim.level >= 4) pool.push('rocket');
+
+          const makeObs = (kind, xOff, yPos) => {
+            const base = { id: sim.nextId++, kind, x: sim.width + 70 + xOff, y: yPos, baseY: yPos, phase: Math.random() * Math.PI * 2, rotation: 0, spinSpeed: 0, passed: false };
+            if (kind === 'storm_cloud') return { ...base, width: 108, height: 74, speedOffset: 0.92, swoopAmp: 10 };
+            if (kind === 'bird') return { ...base, width: 68, height: 44, speedOffset: 1.1 + Math.random() * 0.08, swoopAmp: 24 + Math.random() * 14 };
+            if (kind === 'barrel') return { ...base, width: 56, height: 56, speedOffset: 1.02, swoopAmp: 0, rotation: Math.random() * Math.PI * 2, spinSpeed: (Math.random() > 0.5 ? 1 : -1) * (2.6 + Math.random() * 1.5) };
+            if (kind === 'tornado') return { ...base, width: 72, height: 92, speedOffset: 0.98, swoopAmp: 18 };
+            if (kind === 'meteor') return { ...base, width: 64, height: 64, speedOffset: 1.15 + Math.random() * 0.08, swoopAmp: 26, spinSpeed: 4.2 };
+            if (kind === 'rocket') return { ...base, width: 82, height: 40, speedOffset: 1.2 + Math.random() * 0.08, swoopAmp: 6 };
+            return { ...base, width: 62, height: 62, speedOffset: 1.06, swoopAmp: 16, spinSpeed: (Math.random() > 0.5 ? 1 : -1) * 4.5 };
+          };
+
+          const kindA = pool[Math.floor(Math.random() * pool.length)];
+          const yA = topPad + Math.random() * (usableH - 74);
+          sim.obstacles.push(makeObs(kindA, 0, yA));
+
+          const doubleChance = Math.min(0.68, 0.25 + (sim.level - 1) * 0.12);
+          if (Math.random() < doubleChance) {
+            const kindB = pool[Math.floor(Math.random() * pool.length)];
+            const minGap = 148;
+            let yB = yA > sim.height * 0.5
+              ? topPad + Math.random() * Math.max(40, yA - topPad - minGap)
+              : yA + minGap + Math.random() * Math.max(40, sim.height - botPad - 74 - (yA + minGap));
+            yB = Math.max(topPad, Math.min(sim.height - botPad - 74, yB));
+            if (Math.abs(yB - yA) >= minGap * 0.85) {
+              sim.obstacles.push(makeObs(kindB, 110 + Math.random() * 95, yB));
+            }
+          }
+        }
+
+        function startGorillaBoss(level) {
+          sim.lastBossLevel = level;
+          sim.fireballs = [];
+          sim.boss = {
+            active: true, entering: true, exiting: false,
+            x: sim.width + 180, y: sim.height * 0.38,
+            targetX: Math.max(sim.width * 0.68, sim.width - 210),
+            width: 124, height: 132, timeLeft: 30, duration: 30,
+            attackTimer: 1.35, windupTimer: 0, roarTimer: 1.1,
+            movePhase: 0, tier: Math.max(1, Math.floor(level / 3)),
+          };
+          soundEngine.playBossRoar();
+          syncHudUI();
+        }
+
+        function launchBossFireballs() {
+          const b = sim.boss;
+          const ox = b.x + 12, oy = b.y + b.height * 0.42;
+          const dx = sim.player.x + sim.player.width * 0.5 - ox;
+          const dy = sim.player.y + sim.player.height * 0.5 - oy;
+          const baseAngle = Math.atan2(dy, dx);
+          const speed = 410 + (b.tier - 1) * 35;
+
+          const spawnFb = (off, r) => {
+            const a = baseAngle + off;
+            sim.fireballs.push({ id: sim.nextId++, x: ox, y: oy, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, radius: r, phase: Math.random() * Math.PI * 2 });
+          };
+
+          const intense = b.timeLeft <= 12 || b.tier >= 2;
+          const roll = Math.random();
+          if (intense && roll < 0.35) {
+            spawnFb(-0.24, 16); spawnFb(0, 18); spawnFb(0.24, 16);
+          } else if (roll < 0.72) {
+            spawnFb(-0.14, 17); spawnFb(0.14, 17);
+          } else {
+            spawnFb(0, 20);
+          }
+          soundEngine.playFireball();
+          spawnBurst(ox, oy, ['#FEF08A', '#F97316', '#EF4444'], 10, 'spark', 180);
+        }
+
+        function checkLevelUp() {
+          const target = Math.floor(sim.bananas / BANANAS_PER_LEVEL) + 1;
+          if (target > sim.level) {
+            sim.level = target;
+            sim.speedMultiplier = Math.min(MAX_SPEED_MULTIPLIER, Number((1.0 + (sim.level - 1) * SPEED_STEP_PER_LEVEL).toFixed(2)));
+            soundEngine.setSpeed(sim.speedMultiplier);
+            soundEngine.playLevelUp();
+            sim.levelBannerTheme = getSkyTheme(sim.level);
+            sim.levelBannerTimer = sim.levelBannerDuration;
+            spawnBurst(sim.player.x + sim.player.width * 0.5, sim.player.y + sim.player.height * 0.5, ['#FEF08A', '#38BDF8', '#FB7185', '#FFFFFF'], 24, 'star', 290);
+            if (sim.level % 3 === 0 && sim.level !== sim.lastBossLevel) {
+              startGorillaBoss(sim.level);
+            }
+            syncHudUI();
+          }
+        }
+
+        /* ==================== EVENTS & RESIZE ==================== */
+        function initScenery() {
+          if (sim.bgClouds.length === 0) {
+            for (let i = 0; i < 8; i++) {
+              sim.bgClouds.push({ x: Math.random() * sim.width, y: 65 + Math.random() * (sim.height * 0.55), scale: 0.65 + Math.random() * 1.1, speed: 25 + Math.random() * 45, opacity: 0.25 + Math.random() * 0.35 });
+            }
+          }
+          if (sim.windStreaks.length === 0) {
+            for (let i = 0; i < 16; i++) {
+              sim.windStreaks.push({ x: Math.random() * sim.width, y: 60 + Math.random() * (sim.height - 100), length: 45 + Math.random() * 95, speedFactor: 1.2 + Math.random() * 1.1, alpha: 0.14 + Math.random() * 0.22 });
+            }
+          }
+        }
+
+        function handleResize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = window.innerWidth, h = window.innerHeight;
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          sim.width = w;
+          sim.height = h;
+          sim.player.x = Math.max(56, Math.min(180, w * 0.13));
+          initScenery();
+        }
+
+        window.addEventListener('resize', handleResize);
+        handleResize();
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); sim.keys.up = true; }
+          else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); sim.keys.down = true; }
+          else if ((e.key === 'p' || e.key === 'P' || e.key === 'Escape') && (gameState === 'PLAYING' || gameState === 'PAUSED')) { e.preventDefault(); togglePause(); }
+          else if ((e.key === 'Enter' || e.key === ' ') && (gameState === 'TITLE_MENU' || gameState === 'GAME_OVER')) { e.preventDefault(); startNewGame(); }
+          else if (e.key === ' ' && gameState === 'PAUSED') { e.preventDefault(); togglePause(); }
+        });
+
+        window.addEventListener('keyup', (e) => {
+          if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') sim.keys.up = false;
+          else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') sim.keys.down = false;
+        });
+
+        window.addEventListener('blur', () => { sim.keys.up = false; sim.keys.down = false; });
+
+        document.querySelectorAll('.lang-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            language = btn.getAttribute('data-lang');
+            localStorage.setItem(LANG_KEY, language);
+            applyTranslations();
+          });
+        });
+
+        function downloadStandaloneHtml() {
+          const rootClone = document.documentElement.cloneNode(true);
+          rootClone.querySelectorAll('script[src*="@vite"], script[src*="@react-refresh"], script[type="module"][src]').forEach((s) => s.remove());
+          const canvasClone = rootClone.querySelector('#gameCanvas');
+          if (canvasClone) {
+            canvasClone.removeAttribute('width');
+            canvasClone.removeAttribute('height');
+          }
+          ['#hudHeader', '#mobileStrip', '#bossBarWrap', '#touchControls', '#pauseOverlay', '#gameOverOverlay'].forEach((sel) => {
+            const node = rootClone.querySelector(sel);
+            if (node) node.classList.add('hidden');
+          });
+          const titleNode = rootClone.querySelector('#titleOverlay');
+          if (titleNode) titleNode.classList.remove('hidden');
+
+          const htmlContent = '<!doctype html>\n' + rootClone.outerHTML;
+          const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'tappeto-volante.html';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        el.btnStart.addEventListener('click', startNewGame);
+        el.btnDownload.addEventListener('click', downloadStandaloneHtml);
+        el.btnPlayAgain.addEventListener('click', startNewGame);
+        el.btnResume.addEventListener('click', togglePause);
+        el.btnRestartPause.addEventListener('click', startNewGame);
+        el.btnPause.addEventListener('click', togglePause);
+
+        el.btnMusic.addEventListener('click', () => {
+          soundEngine.unlock();
+          musicOn = !musicOn;
+          soundEngine.setMusic(musicOn);
+          if (musicOn && gameState === 'PLAYING') soundEngine.startMusic();
+          else soundEngine.stopMusic();
+          el.btnMusic.classList.toggle('active-amber', musicOn);
+          el.btnMusic.setAttribute('aria-pressed', String(musicOn));
+          el.lblMusic.textContent = musicOn ? TRANSLATIONS[language].musicOn : TRANSLATIONS[language].musicOff;
+        });
+
+        el.btnSfx.addEventListener('click', () => {
+          soundEngine.unlock();
+          sfxOn = !sfxOn;
+          soundEngine.setSfx(sfxOn);
+          el.btnSfx.classList.toggle('active-cyan', sfxOn);
+          el.btnSfx.setAttribute('aria-pressed', String(sfxOn));
+          el.iconSfxOn.classList.toggle('hidden', !sfxOn);
+          el.iconSfxOff.classList.toggle('hidden', sfxOn);
+          el.lblSfx.textContent = sfxOn ? TRANSLATIONS[language].sfxOn : TRANSLATIONS[language].sfxOff;
+        });
+
+        const bindTouch = (node, dir) => {
+          node.addEventListener('pointerdown', () => { soundEngine.unlock(); touchDir = dir; });
+          const clear = () => { if (touchDir === dir) touchDir = null; };
+          node.addEventListener('pointerup', clear);
+          node.addEventListener('pointerleave', clear);
+          node.addEventListener('pointercancel', () => { touchDir = null; });
+        };
+        bindTouch(el.btnTouchUp, 'up');
+        bindTouch(el.btnTouchDown, 'down');
+
+        applyTranslations();
+        setScreenState('TITLE_MENU');
+
+        /* ==================== MAIN 60FPS LOOP ==================== */
+        let lastTime = performance.now();
+
+        function tick(now) {
+          const dt = Math.min((now - lastTime) / 1000, 0.05);
+          lastTime = now;
+          const t = TRANSLATIONS[language];
+
+          if (gameState !== 'PAUSED') sim.time += dt;
+
+          if (gameState === 'TITLE_MENU' || gameState === 'PLAYING') {
+            const activeSpd = gameState === 'PLAYING' ? BASE_SCROLL_SPEED * sim.speedMultiplier : 150;
+            sim.scrollX += activeSpd * dt;
+            for (const c of sim.bgClouds) {
+              c.x -= (c.speed + activeSpd * 0.12) * dt;
+              if (c.x < -140) { c.x = sim.width + 120; c.y = 65 + Math.random() * (sim.height * 0.55); }
+            }
+            for (const w of sim.windStreaks) {
+              w.x -= activeSpd * w.speedFactor * dt;
+              if (w.x < -w.length * 1.6) { w.x = sim.width + Math.random() * 160; w.y = 60 + Math.random() * (sim.height - 100); }
+            }
+          }
+
+          if (gameState === 'TITLE_MENU') {
+            sim.player.y = sim.height * 0.45 + Math.sin(sim.time * 2.2) * 16;
+            sim.player.tilt = Math.cos(sim.time * 2.2) * 0.06;
+          }
+
+          if (gameState === 'PLAYING') {
+            soundEngine.setSpeed(sim.speedMultiplier);
+            sim.skyBlend += (sim.level - 1 - sim.skyBlend) * Math.min(1, 1.35 * dt);
+            if (sim.levelBannerTimer > 0) sim.levelBannerTimer = Math.max(0, sim.levelBannerTimer - dt);
+
+            sim.score += dt * 12 * sim.speedMultiplier;
+            if (sim.combo > 0) { sim.comboTimer -= dt; if (sim.comboTimer <= 0) sim.combo = 0; }
+
+            const up = sim.keys.up || touchDir === 'up';
+            const down = sim.keys.down || touchDir === 'down';
+            const dir = up && !down ? -1 : down && !up ? 1 : 0;
+            if (dir !== 0 && dir !== sim.prevDir) soundEngine.playWhoosh(dir === -1);
+            sim.prevDir = dir;
+
+            const maxVy = 490 + (sim.speedMultiplier - 1) * 95;
+            const accel = dir !== 0 ? 15 : 11;
+            sim.player.vy += (dir * maxVy - sim.player.vy) * Math.min(1, accel * dt);
+            sim.player.y += sim.player.vy * dt;
+
+            const minY = 74, maxY = sim.height - sim.player.height - 28;
+            if (sim.player.y < minY) { sim.player.y = minY; sim.player.vy = Math.max(0, sim.player.vy); }
+            else if (sim.player.y > maxY) { sim.player.y = maxY; sim.player.vy = Math.min(0, sim.player.vy); }
+
+            sim.player.tilt += ((sim.player.vy / maxVy) * 0.28 - sim.player.tilt) * Math.min(1, 14 * dt);
+            if (sim.player.invulnerableTimer > 0) sim.player.invulnerableTimer = Math.max(0, sim.player.invulnerableTimer - dt);
+            if (sim.player.happyTimer > 0) sim.player.happyTimer = Math.max(0, sim.player.happyTimer - dt);
+            if (sim.player.hitFlashTimer > 0) sim.player.hitFlashTimer = Math.max(0, sim.player.hitFlashTimer - dt);
+            if (sim.shakeTimer > 0) sim.shakeTimer = Math.max(0, sim.shakeTimer - dt);
+
+            if (Math.random() < 0.72) {
+              sim.particles.push({
+                x: sim.player.x + 8, y: sim.player.y + sim.player.height * 0.72 + (Math.random() - 0.5) * 10,
+                vx: -120 - Math.random() * 90, vy: (Math.random() - 0.5) * 35,
+                size: 2.5 + Math.random() * 3, color: Math.random() > 0.45 ? '#FDE047' : '#38BDF8',
+                alpha: 0.9, life: 0.35, maxLife: 0.35, shape: Math.random() > 0.7 ? 'star' : 'circle',
+              });
+            }
+
+            if (!sim.boss.active) {
+              sim.collectibleSpawnTimer -= dt;
+              if (sim.collectibleSpawnTimer <= 0) {
+                spawnCollectiblePattern();
+                sim.collectibleSpawnTimer = Math.max(1.55, 2.25 / Math.sqrt(sim.speedMultiplier));
+              }
+              sim.obstacleSpawnTimer -= dt;
+              if (sim.obstacleSpawnTimer <= 0) {
+                spawnObstacleWave();
+                sim.obstacleSpawnTimer = Math.max(0.76, 1.18 / Math.sqrt(sim.speedMultiplier));
+              }
+            }
+
+            if (sim.boss.active) {
+              const b = sim.boss;
+              b.targetX = Math.max(sim.width * 0.66, sim.width - 210);
+              if (b.entering) {
+                b.x -= 280 * dt;
+                if (b.x <= b.targetX) { b.x = b.targetX; b.entering = false; }
+              } else {
+                b.x = b.targetX;
+                b.timeLeft = Math.max(0, b.timeLeft - dt);
+                b.movePhase += dt * (1.35 + (b.tier - 1) * 0.15);
+                const minBY = 92, maxBY = Math.max(minBY + 40, sim.height - b.height - 56);
+                b.y = (minBY + maxBY) * 0.5 + Math.sin(b.movePhase) * ((maxBY - minBY) * 0.5);
+                if (b.roarTimer > 0) b.roarTimer = Math.max(0, b.roarTimer - dt);
+
+                if (b.windupTimer > 0) {
+                  b.windupTimer -= dt;
+                  if (b.windupTimer <= 0) {
+                    launchBossFireballs();
+                    b.attackTimer = Math.max(0.72, 1.15 - (b.tier - 1) * 0.1 - (b.timeLeft < 10 ? 0.15 : 0));
+                  }
+                } else {
+                  b.attackTimer -= dt;
+                  if (b.attackTimer <= 0) b.windupTimer = 0.28;
+                }
+
+                if (b.timeLeft <= 0) {
+                  b.active = false; b.exiting = true;
+                  sim.score += 250;
+                  if (sim.lives < sim.maxLives) sim.lives += 1;
+                  soundEngine.playBossDefeat();
+                  spawnBurst(b.x + b.width * 0.5, b.y + b.height * 0.5, ['#FEF08A', '#38BDF8', '#FB7185', '#FFFFFF'], 36, 'star', 340);
+                  addFloatingText(sim.width * 0.5, sim.height * 0.3, t.bossVictoryText, '#FEF08A', 1.4);
+                  for (const fb of sim.fireballs) spawnBurst(fb.x, fb.y, ['#FEF08A', '#F97316'], 8, 'spark', 150);
+                  sim.fireballs = [];
+                  sim.obstacleSpawnTimer = 1.2;
+                  sim.collectibleSpawnTimer = 0.9;
+                  syncHudUI();
+                }
+              }
+            } else if (sim.boss.exiting) {
+              sim.boss.x += 340 * dt;
+              if (sim.boss.x > sim.width + 200) sim.boss.exiting = false;
+            }
+
+            const worldSpd = BASE_SCROLL_SPEED * sim.speedMultiplier;
+            const pBox = { x: sim.player.x + 16, y: sim.player.y + 12, w: sim.player.width - 32, h: sim.player.height - 20 };
+
+            for (let i = sim.fireballs.length - 1; i >= 0; i--) {
+              const fb = sim.fireballs[i];
+              fb.x += fb.vx * dt; fb.y += fb.vy * dt;
+              if (Math.random() < 0.45) {
+                sim.particles.push({ x: fb.x, y: fb.y, vx: -fb.vx * 0.15 + (Math.random() - 0.5) * 40, vy: (Math.random() - 0.5) * 40, size: 2.5 + Math.random() * 2.5, color: Math.random() > 0.5 ? '#F97316' : '#FEF08A', alpha: 0.9, life: 0.25, maxLife: 0.25, shape: 'circle' });
+              }
+              if (fb.x < -60 || fb.y < -60 || fb.y > sim.height + 60) { sim.fireballs.splice(i, 1); continue; }
+              if (sim.player.invulnerableTimer <= 0) {
+                const cx = Math.max(pBox.x, Math.min(fb.x, pBox.x + pBox.w));
+                const cy = Math.max(pBox.y, Math.min(fb.y, pBox.y + pBox.h));
+                const dx = fb.x - cx, dy = fb.y - cy;
+                if (dx * dx + dy * dy <= (fb.radius * 0.82) * (fb.radius * 0.82)) {
+                  sim.fireballs.splice(i, 1);
+                  sim.lives -= 1; sim.combo = 0; sim.comboTimer = 0;
+                  sim.player.invulnerableTimer = 1.45; sim.player.hitFlashTimer = 0.55;
+                  sim.shakeTimer = 0.36; sim.shakeMagnitude = 12;
+                  soundEngine.playHit();
+                  spawnBurst(sim.player.x + sim.player.width * 0.5, sim.player.y + sim.player.height * 0.5, ['#EF4444', '#F97316', '#FDE047', '#FFFFFF'], 20, 'spark', 290);
+                  if (sim.boss.active && sim.lives > 0) {
+                    sim.boss.timeLeft = sim.boss.duration;
+                    addFloatingText(sim.player.x + sim.player.width * 0.5, sim.player.y - 16, t.bossHitResetText, '#FCA5A5', 1.15);
+                    syncHudUI();
+                  } else {
+                    addFloatingText(sim.player.x + sim.player.width * 0.5, sim.player.y - 10, t.ouchText, '#FCA5A5', 1.25);
+                  }
+                  if (sim.lives <= 0) triggerGameOver();
+                }
+              }
+            }
+
+            for (const item of sim.collectibles) {
+              item.x -= worldSpd * dt;
+              item.y = item.baseY + Math.sin(sim.time * 5.2 + item.phase) * 16;
+              if (!item.collected) {
+                const cx = Math.max(pBox.x, Math.min(item.x, pBox.x + pBox.w));
+                const cy = Math.max(pBox.y, Math.min(item.y, pBox.y + pBox.h));
+                const dx = item.x - cx, dy = item.y - cy;
+                if (dx * dx + dy * dy <= (item.radius + 3) * (item.radius + 3)) {
+                  item.collected = true;
+                  sim.player.happyTimer = 0.45;
+                  if (item.kind === 'banana') {
+                    sim.bananas += 1; sim.combo += 1; sim.comboTimer = 2.4;
+                    const pts = Math.round(10 * (sim.combo >= 5 ? 2 : sim.combo >= 3 ? 1.5 : 1));
+                    sim.score += pts;
+                    soundEngine.playBanana(sim.combo);
+                    spawnBurst(item.x, item.y, ['#FEF08A', '#FACC15', '#F59E0B', '#FFFFFF'], 11, 'star', 210);
+                    addFloatingText(item.x, item.y - 12, sim.combo >= 3 ? `+${pts} x${sim.combo}!` : `+${pts}`, '#FEF08A', sim.combo >= 3 ? 1.15 : 1);
+                    checkLevelUp();
+                  } else if (item.kind === 'bunch') {
+                    sim.bananas += 3; sim.combo += 2; sim.comboTimer = 2.8; sim.score += 50;
+                    soundEngine.playGoldenBunch();
+                    spawnBurst(item.x, item.y, ['#FEF08A', '#FBBF24', '#FB7185', '#FFFFFF'], 18, 'star', 260);
+                    addFloatingText(item.x, item.y - 16, t.superBunchText, '#FDE047', 1.3);
+                    checkLevelUp();
+                  } else if (item.kind === 'heart') {
+                    sim.lives = Math.min(sim.maxLives, sim.lives + 1);
+                    soundEngine.playHeart();
+                    spawnBurst(item.x, item.y, ['#FB7185', '#F43F5E', '#FFF1F2'], 14, 'circle', 200);
+                    addFloatingText(item.x, item.y - 14, t.extraLifeText, '#FDA4AF', 1.2);
+                  }
+                }
+              }
+            }
+            sim.collectibles = sim.collectibles.filter((c) => !c.collected && c.x > -80);
+
+            for (const obs of sim.obstacles) {
+              obs.x -= worldSpd * obs.speedOffset * dt;
+              obs.rotation += obs.spinSpeed * dt;
+              if (obs.swoopAmp > 0) obs.y = obs.baseY + Math.sin(sim.time * 3.2 + obs.phase) * obs.swoopAmp;
+              if (!obs.passed && obs.x + obs.width < sim.player.x) { obs.passed = true; sim.score += 5; }
+              if (sim.player.invulnerableTimer <= 0) {
+                const px = obs.width * 0.16, py = obs.height * 0.16;
+                const ox = obs.x + px, oy = obs.y + py, ow = obs.width - px * 2, oh = obs.height - py * 2;
+                if (pBox.x < ox + ow && pBox.x + pBox.w > ox && pBox.y < oy + oh && pBox.y + pBox.h > oy) {
+                  sim.lives -= 1; sim.combo = 0; sim.comboTimer = 0;
+                  sim.player.invulnerableTimer = 1.45; sim.player.hitFlashTimer = 0.55;
+                  sim.shakeTimer = 0.32; sim.shakeMagnitude = 11;
+                  soundEngine.playHit();
+                  spawnBurst(sim.player.x + sim.player.width * 0.5, sim.player.y + sim.player.height * 0.5, ['#EF4444', '#F97316', '#FDE047', '#FFFFFF'], 18, 'spark', 280);
+                  addFloatingText(sim.player.x + sim.player.width * 0.5, sim.player.y - 10, t.ouchText, '#FCA5A5', 1.25);
+                  if (sim.lives <= 0) triggerGameOver();
+                }
+              }
+            }
+            sim.obstacles = sim.obstacles.filter((o) => o.x > -140);
+
+            for (const p of sim.particles) {
+              p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+              p.alpha = Math.max(0, p.life / p.maxLife);
+            }
+            sim.particles = sim.particles.filter((p) => p.life > 0);
+
+            for (const ft of sim.floatingTexts) { ft.y += ft.vy * dt; ft.life -= dt; }
+            sim.floatingTexts = sim.floatingTexts.filter((ft) => ft.life > 0);
+
+            const scoreInt = Math.floor(sim.score);
+            if (scoreInt > sim.highScore) {
+              sim.highScore = scoreInt;
+              sim.isNewRecord = true;
+              localStorage.setItem(HIGH_SCORE_KEY, String(scoreInt));
+            }
+            if (sim.time - sim.lastHudSync >= 0.08) {
+              sim.lastHudSync = sim.time;
+              syncHudUI();
+            }
+          }
+
+          /* RENDER */
+          ctx.save();
+          if (sim.shakeTimer > 0 && gameState === 'PLAYING') {
+            const mag = sim.shakeMagnitude * (sim.shakeTimer / 0.32);
+            ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
+          }
+          drawSkyBackground(
+            ctx, sim.width, sim.height, sim.time,
+            gameState === 'TITLE_MENU' ? 1.0 : sim.speedMultiplier,
+            gameState === 'TITLE_MENU' ? 0 : sim.skyBlend,
+            sim.bgClouds, sim.windStreaks, sim.scrollX
+          );
+          for (const item of sim.collectibles) drawCollectible(ctx, item, sim.time);
+          for (const obs of sim.obstacles) drawObstacle(ctx, obs, sim.time);
+          for (const fb of sim.fireballs) drawFireball(ctx, fb, sim.time);
+          drawGorillaBoss(ctx, sim.boss, sim.time);
+          drawParticles(ctx, sim.particles);
+          drawPlayer(ctx, sim.player, sim.time);
+          drawFloatingTexts(ctx, sim.floatingTexts);
+          drawLevelBanner(
+            ctx, sim.width, sim.height,
+            t.levelBannerTitle(sim.level, sim.levelBannerTheme),
+            t.levelUnlockHint(sim.level, sim.levelBannerTheme),
+            sim.levelBannerTimer, sim.levelBannerDuration
+          );
+          ctx.restore();
+
+          window.requestAnimationFrame(tick);
+        }
+
+        window.requestAnimationFrame(tick);
+      })();
+    </script>
+  
+
+</body></html>
